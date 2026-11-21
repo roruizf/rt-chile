@@ -1,0 +1,23 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "rt-chile"
+version = "1.1.0"
+description = "Reglamentación térmica de Chile (DS 15/2024, Art. 4.1.10 OGUC): datos y scripts de la skill rt-chile como paquete Python"
+readme = "README.md"
+requires-python = ">=3.8"
+dependencies = []
+
+[project.optional-dependencies]
+yaml = ["pyyaml>=6.0"]
+
+[tool.hatch.build.targets.wheel]
+only-include = ["src/rt_chile", "skills/rt-chile/scripts", "skills/rt-chile/data"]
+exclude = ["**/__pycache__", "**/*.pyc"]
+
+[tool.hatch.build.targets.wheel.sources]
+"src/rt_chile" = "rt_chile"
+"skills/rt-chile/scripts" = "rt_chile/scripts"
+"skills/rt-chile/data" = "rt_chile/data"

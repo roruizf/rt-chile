@@ -2,6 +2,15 @@
 
 Versionado semántico. Criterios en [docs/mantencion.md](docs/mantencion.md).
 
+## [1.1.0] — 2026-11-21
+
+Empaquetado. Sin cambios en los datos normativos, en `SKILL.md`, en las referencias, en los scripts ni en `install.sh`.
+
+### Agregado
+
+- `pyproject.toml` y paquete `rt_chile` (Python 3.8+, solo biblioteca estándar): `rt_chile.zona()`, `rt_chile.leer_csv()`, `rt_chile.ventanas()`, `rt_chile.u_check()`, `DATA_DIR`, `SCRIPTS_DIR`. El wheel incluye `rt_chile/data/` y `rt_chile/scripts/` (sin tests). Extra opcional `rt-chile[yaml]`.
+- Test de empaquetado (`skills/rt-chile/tests/test_paquete.py`).
+
 ## [1.0.1] — 2026-11-09
 
 Correcciones de instalación y documentación tras una prueba de instalación desde cero. Sin cambios en los datos normativos.
