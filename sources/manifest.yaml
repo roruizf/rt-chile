@@ -224,12 +224,26 @@ sources:
     edition: "V1.04"
     published: 2026-10-02   # registro oficial de cambios; archivo de trabajo '261028' (28-10-2026): discrepancia
     license: minvu-pub
-    status: located
+    status: verified
     scope: in
-    notes: "Licencia a confirmar (publicación IC de libre descarga). Vigente; reemplaza V1.03."
-    sha256: null   # decisión del mantenedor 2026-11-05: queda located sin hash
+    notes: "Vigente; reemplaza V1.03. Aviso legal (p. 4 del PDF): el IC autoriza la reproducción total o parcial con fines académicos, técnicos o de divulgación, citando la fuente y sin fines de lucro."
     url: https://www.reglamentaciontermica.cl/registro-de-cambio
-    notes_verify: "Versión confirmada en registro oficial de cambios del IC (V1.00 26-01-2026 … V1.04 02-10-2026). PDF sin copia pública (descarga oficial no directa); sha256 pendiente."
+    local: sources/private/mrt-v1-04.pdf
+    sha256: c6f69f21d7665eb191dc73b2dee3010d689492003988d3bf5f64aec91d4bf865
+    verified: 2026-11-30
+    notes_verify: "Versión confirmada en registro oficial de cambios del IC (V1.00 26-01-2026 … V1.04 02-10-2026). Copia privada del archivo de trabajo '261028' (V1.04 según su nombre; portada y créditos no imprimen la versión). Páginas impresas (en el PDF, +1): Tabla 49 cuestionario de exigencias p. 118; Tabla 50 recintos al interior y exterior de la envolvente, residencial, p. 119; Tabla 51 aplicación de las exigencias a recintos de distinto uso, p. 120; Ilustraciones 53-55 recorrido de la envolvente pp. 121-122; Tabla 52 formato propuesto de informe del Art. 4.1.10, pp. 124-125. Misma numeración que V1.03."
+  - id: minvu-analisis-higrotermico-2026-07-13
+    title: "Planilla MINVU de análisis higrotérmico (transmitancia y condensación) v2026.07.13"
+    issuer: MINVU
+    edition: "v2026.07.13"
+    license: minvu-pub
+    status: verified
+    scope: in
+    url: https://www.minvu.gob.cl/nueva-reglamentacion-termica/
+    local: sources/private/analisis-higrotermico-v2026-07-13.xlsm
+    sha256: d2780750fc3b142d5ddd5bded213f626f178a6ecf42616ecb45729d374062b00
+    verified: 2026-11-30
+    notes: "Planilla .xlsm de MINVU para el cálculo de U y la verificación de condensación. Se usa solo como oráculo de desarrollo (scripts/oraculo_higrotermico.py); no se distribuye ni entra al notebook (EXCLUIR en scripts/build_notebook.py)."
   - id: mrt-v1-03
     title: "Manual de Reglamentación Térmica (MRT) V1.03 — superado por V1.04"
     issuer: Instituto de la Construcción

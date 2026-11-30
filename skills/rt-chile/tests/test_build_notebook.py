@@ -100,3 +100,12 @@ def test_tablas_incluyen_el_clima_del_anexo_1_con_los_valores_de_data():
     with (bn.SKILL / "data" / "res1802_anexo1_clima.csv").open(encoding="utf-8") as fh:
         filas = list(csv.DictReader(fh))
     assert len([l for l in bn.clima_anexo1() if l.startswith("- ")]) == len(filas)
+
+
+def test_planilla_higrotermica_fuera_del_notebook_y_mrt_dentro():
+    ids = {s["id"] for g in bn.oficiales() for s in g}
+    locales = {s.get("local") or "" for g in bn.oficiales() for s in g}
+    assert "minvu-analisis-higrotermico-2026-07-13" in bn.EXCLUIR
+    assert "minvu-analisis-higrotermico-2026-07-13" not in ids
+    assert not any(l.endswith(".xlsm") for l in locales)
+    assert "mrt-v1-04" in ids

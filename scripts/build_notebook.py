@@ -28,7 +28,8 @@ sys.path.insert(0, str(SKILL / "scripts"))
 import pda as pmod  # noqa: E402
 
 # Reemplazadas o de apoyo: subirlas confunde al notebook sin agregar exigencias vigentes
-EXCLUIR = {"loscat-e13", "manual-cev-2019", "planilla-ventilacion-nch3309-v31", "planilla-ventilacion-nch3309-v31-2018", "minvu-comunicado-rt"}
+EXCLUIR = {"loscat-e13", "manual-cev-2019", "planilla-ventilacion-nch3309-v31", "planilla-ventilacion-nch3309-v31-2018", "minvu-comunicado-rt",
+           "minvu-analisis-higrotermico-2026-07-13"}
 TABLAS_DS15 = [
     ("Tabla 1: U y Rt, residencial y hoteles", "ds15_t01_u_rt_residencial.csv"),
     ("Tabla 2: R100, residencial y hoteles", "ds15_t02_r100_residencial.csv"),

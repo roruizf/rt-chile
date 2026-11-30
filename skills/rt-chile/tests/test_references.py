@@ -55,3 +55,37 @@ def test_cited_source_ids_exist_in_manifest():
             if ref.endswith(".md"):
                 continue
             assert ref in ids, f"{md.name}: `{ref}` no está en el manifiesto"
+
+
+def test_v11_recepcion_cita_4110_y_5_2_6():
+    text = (REFS / "roles-firmas-expediente.md").read_text(encoding="utf-8")
+    recepcion = text.split("**Recepción definitiva", 1)[1]
+    assert "4.1.10 num. 1.C/2.C (DS 15), presentado según 5.2.6 N° 7" in " ".join(recepcion.split())
+
+
+def test_recorrido_e_informe_cita_mrt_v1_04_y_su_estructura():
+    text = (REFS / "recorrido-e-informe.md").read_text(encoding="utf-8")
+    assert "`mrt-v1-04`" in text and "`mrt-v1-03`" not in text
+    for tabla in ("Tabla 50", "Tabla 51", "Tabla 52"):
+        assert tabla in text, tabla
+    for seccion in ("## 1.", "## 2.", "## 3.", "## 4."):
+        assert seccion in text, seccion
+    estructura = text.split("## 3.", 1)[1].split("## 4.", 1)[0]
+    orden = ["Portada", "Descripción del proyecto", "Metodología", "A. Transmitancia", "A.5", "por cada unidad habitacional",
+             "B. Condensación", "C. Infiltraciones", "D. Ventilación"]
+    pos = [estructura.index(t) for t in orden]
+    assert pos == sorted(pos)
+    assert "My Drive" not in text and "/mnt/g" not in text
+
+
+def test_manifiesto_mrt_y_planilla_verified_con_copia_privada():
+    src = {s["id"]: s for s in yaml.safe_load((ROOT / "sources" / "manifest.yaml").read_text(encoding="utf-8"))["sources"]}
+    for i in ("mrt-v1-04", "minvu-analisis-higrotermico-2026-07-13"):
+        s = src[i]
+        assert s["status"] == "verified" and s["license"] == "minvu-pub", i
+        assert s["local"].startswith("sources/private/") and len(s["sha256"]) == 64, i
+        assert s.get("verified"), i
+    assert src["minvu-analisis-higrotermico-2026-07-13"]["local"].endswith(".xlsm")
+    assert "Tabla 52" in src["mrt-v1-04"]["notes_verify"]
+    raw = (ROOT / "sources" / "manifest.yaml").read_text(encoding="utf-8")
+    assert "My Drive" not in raw and "/mnt/g" not in raw
