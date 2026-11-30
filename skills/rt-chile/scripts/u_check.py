@@ -7,6 +7,7 @@ Res. Ex. 1802 y, para capas heterogéneas, promedio de los límites superior e i
 
 Uso:
   python u_check.py complejo.json
+  python u_check.py --sobrecimiento sobrecimiento.json   # A.6: ver sobrecimiento()
   {"elemento": "muro" | "techumbre" | "piso_ventilado" | "puerta", "zona": "F", "uso": "residencial" | "educacion" | "salud" | "hotel",
    "secciones": [                                  # una sección = solución homogénea; varias = heterogénea
       {"fraccion": 0.85, "capas": [{"nombre": "yeso", "e_m": 0.015, "lambda": 0.26},
@@ -19,6 +20,7 @@ Una capa con "e_m": 0 vale R = 0 (no exige λ); sirve para alinear secciones. Co
 from __future__ import annotations
 
 import csv
+import importlib.util
 import json
 import sys
 from pathlib import Path
@@ -140,5 +142,83 @@ def calcular(p: dict) -> dict:
     return out
 
 
+AVISO_SOBRE_COLOCACION = ("Colocación: el aislante va por el exterior del sobrecimiento (o del elemento que cumpla su "
+                          "función), desde el nivel de piso terminado hasta el hombro de la fundación o hasta 30 cm "
+                          "bajo el nivel de terreno; el radier o la losa sobre el terreno no exige aislante bajo ellos.")
+AVISO_SOBRE_VIAS = "Vías: aislante rotulado según NCh 2251 con R100 >= el mínimo, o solución inscrita en el LOSCAT."
+AVISO_SIN_SOBRE = ("Si hay piso sobre el terreno sin sobrecimiento, el elemento que separa el piso terminado y los "
+                   "muros del terreno debe cumplir el mismo R100: en ese caso declare existe: true con ese elemento.")
+
+
+def _plan_r100_sobrecimiento(plan_id: str) -> dict | None:
+    """R100 de sobrecimiento del plan (decreto; si no hay, actos MINVU; última etapa). Carga pda.py aquí, no al importar."""
+    spec = importlib.util.spec_from_file_location("_rt_pda", Path(__file__).resolve().parent / "pda.py")
+    pda = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(pda)
+    ex = pda.exigencias(plan_id)
+    fila = pda._ultimo_valor(ex["decreto"], "R100", r"^sobrecimientos?$") \
+        or pda._ultimo_valor(ex["actos_minvu"], "R100", r"^sobrecimientos?$")
+    if fila is None:
+        return None
+    return {"r100": float(str(fila["valor"]).replace(",", ".")),
+            "fuente": f"{plan_id}: {fila['decreto']}, {fila['articulo']}, {fila['tabla']}".rstrip(", ")}
+
+
+def sobrecimiento(p: dict) -> dict:
+    """A.6: R100 del aislante de sobrecimiento frente a la Tabla 6 (residencial, hotel) o 13 (educación, salud).
+
+    Entrada: {zona, uso, existe, motivo, aislante: {nombre, e_m, lambda, fuente} | {r100, acreditacion}, plan_id}.
+    Con plan_id y uso residencial, el R100 del plan prevalece (inc. 2°) y el DS 15 queda como nota.
+    """
+    zona = str(p["zona"]).upper()
+    uso = p.get("uso", "residencial")
+    edu = uso in ("educacion", "salud")
+    num, tabla = ("2.A.6", "Tabla 13") if edu else ("1.A.6", "Tabla 6")
+    archivo = "ds15_t13_r100_sobrecimiento_edu_salud.csv" if edu else "ds15_t06_r100_sobrecimiento_residencial.csv"
+    cita = f"DS 15, Art. 4.1.10 num. {num} ({tabla}): sobrecimientos de pisos sobre el terreno"
+    out = {"aplica": True, "estado": None, "r100_proyecto": None, "r100_min": None,
+           "fuente_exigencia": f"DS 15 {tabla}", "cita": cita, "avisos": []}
+    if p.get("existe", True) is False:
+        motivo = p.get("motivo") or "sin sobrecimiento"
+        out.update({"aplica": False, "estado": "no aplica", "fuente_exigencia": None,
+                    "cita": f"{cita}; Art. 4.1.10, definición de complejo de piso ventilado (piso que no está en contacto "
+                            f"directo con el terreno: se verifica como A.3). Motivo: {motivo}"})
+        out["avisos"].append(AVISO_SIN_SOBRE)
+        return out
+    with (DATA / archivo).open(encoding="utf-8") as f:
+        fila = next((r for r in csv.DictReader(f) if r["zona"] == zona), None)
+    if fila is None:
+        raise ValueError(f"zona inválida: {zona}")
+    ds15 = float(fila["sobrecimiento_r100"]) if fila["sobrecimiento_r100"] else None
+    r100_min = ds15
+    if p.get("plan_id") and uso == "residencial":
+        plan = _plan_r100_sobrecimiento(p["plan_id"])
+        if plan:
+            r100_min = plan["r100"]
+            out["fuente_exigencia"] = plan["fuente"]
+            out["avisos"].append(f"Prevalece el plan (Art. 4.1.10 inc. 2°); DS 15 {tabla}, zona {zona}: "
+                                 + (f"R100 {ds15:g}." if ds15 is not None else "sin exigencia."))
+        else:
+            out["avisos"].append(f"El plan {p['plan_id']} no fija R100 de sobrecimiento: rige el DS 15 {tabla}.")
+    out["r100_min"] = r100_min
+    ais = p.get("aislante") or {}
+    if "r100" in ais or "r100" in p:
+        out["r100_proyecto"] = round(float(ais.get("r100", p.get("r100"))), 1)
+    elif "e_m" in ais and "lambda" in ais:
+        out["r100_proyecto"] = round(r_capa(ais) * 100, 1)
+    out["avisos"] += [AVISO_SOBRE_COLOCACION, AVISO_SOBRE_VIAS]
+    if r100_min is None:
+        out["estado"] = "sin exigencia"
+    elif out["r100_proyecto"] is None:
+        out["estado"] = "falta dato"
+        out["avisos"].append("Falta el aislante: e_m y lambda, o el r100 declarado.")
+    else:
+        out["estado"] = "cumple" if out["r100_proyecto"] >= r100_min - 1e-9 else "no cumple"
+    return out
+
+
 if __name__ == "__main__":
-    print(json.dumps(calcular(json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))), ensure_ascii=False, indent=2))
+    if len(sys.argv) == 3 and sys.argv[1] == "--sobrecimiento":
+        print(json.dumps(sobrecimiento(json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))), ensure_ascii=False, indent=2))
+    else:
+        print(json.dumps(calcular(json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))), ensure_ascii=False, indent=2))

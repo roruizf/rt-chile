@@ -121,6 +121,9 @@ Igual para residencial (Tabla 6) y para educación y salud (Tabla 13).
   hasta 30 cm bajo el nivel de terreno. El radier o la losa sobre terreno no exige aislante bajo ellos. Si no hay
   sobrecimiento, la exigencia la cumple el elemento que separa el piso terminado del terreno.
 - **Vías:** aislante rotulado NCh 2251, o solución LOSCAT.
+- **Casa sobre pilotes:** sin piso sobre el terreno no hay sobrecimiento que verificar (A.6 rige los sobrecimientos de
+  pisos sobre el terreno); el piso, al no tocar el terreno, es complejo de piso ventilado y se verifica en A.3
+  (`ds15-2024`, num. 1.A.6 / 2.A.6 y definición de piso ventilado). `u_check.py --sobrecimiento` con `existe: false`.
 
 ## 7. Cálculos con datos incompletos (criterio con supuestos)
 
