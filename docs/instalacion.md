@@ -17,8 +17,9 @@ Copia `skills/rt-chile/` (sin los tests) a:
 Para desarrollo, `./install.sh --link` crea symlinks al repo (se actualiza con `git pull`). Para desinstalar:
 `./install.sh --uninstall`.
 
-**Por proyecto** (sin instalar globalmente): copiar `skills/rt-chile/` a `.claude/skills/rt-chile/` (Claude Code y
-OpenCode) o a `.agents/skills/rt-chile/` (Codex y OpenCode) del repositorio de trabajo.
+**Por proyecto** (sin instalar globalmente): `./install.sh --project <ruta>` instala en
+`<ruta>/.claude/skills/rt-chile/` (Claude Code y OpenCode) y en `<ruta>/.agents/skills/rt-chile/` (Codex y OpenCode)
+del repositorio de trabajo. `<ruta>` debe ser un directorio existente. `--project` copia la skill sin la carpeta `tests/`.
 
 **Requisitos:** Python 3.8 o superior para los scripts, que usan solo la biblioteca estándar. Para `checklist.py` e
 `informe.py` con entrada YAML se necesita `pyyaml` (`pip install -r requirements.txt`); con JSON no se necesita.

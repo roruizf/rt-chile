@@ -52,7 +52,8 @@ ni al evaluador energético.
 **Recepción definitiva (OGUC Art. 5.2.6 N° 7):**
 - Según el destino: Informe de Precalificación Energética, Informes de Ensayo, Memorias de Cálculo, o descripción del
   material o soluciones adoptadas y en qué parte de la obra.
-- **Informe de Ensayo de infiltración en terreno (NCh 3295)**, con la muestra de las Tablas 8/15 y la obra terminada.
+- **Informe de Ensayo de infiltración en terreno (NCh 3295)**: exigido por el 4.1.10 num. 1.C/2.C (DS 15), presentado según 5.2.6 N° 7,
+  con la muestra de las Tablas 8/15 y la obra terminada.
   Es la pieza que **solo existe al final de la obra**.
 - La CEV (DS 5/2024), cuando sea obligatoria para la vivienda, es un requisito **aparte** de la recepción. No
   reemplaza nada del 4.1.10 (`trampas.md`).
