@@ -20,6 +20,7 @@ Valores numéricos con punto decimal. IDs de fuente en `sources/manifest.yaml`.
 | `ds15_t08_muestra_infiltracion_residencial.csv` | Tabla 8: muestra del ensayo en terreno, residencial | `ds15-2024`, num. 1.C | Transcripción de imagen (">501" registrado como 502+) |
 | `ds15_t09_t16_permeabilidad_zona.csv` | Tablas 9 y 16 (iguales): clase mín. de permeabilidad por zona | `ds15-2024`, num. 1.C y 2.C | Transcripción de imagen |
 | `ds15_t15_muestra_infiltracion_educacion.csv` | Tabla 15: muestra por recintos docentes | `ds15-2024`, num. 2.C | Transcripción de imagen |
+| `ventanas_techumbre_ds15.csv` | U máx. de ventanas en techumbre con inclinación ≤ 60°, zonas B–I (A sin valor) | `ds15-2024`, num. 1.A.5 y 2.A.5 (D.O. 27-05-2024, pp. 8 y 15) | Lectura del texto del decreto (no es tabla numerada) |
 | `res1802_anexo2_rs.csv` | Rsi/Rse para cálculo de condensación | `res-ex-1802-2025`, Anexo 2 | Lectura de imagen (PDF escaneado) + OCR |
 | `res1802_anexo1_clima.csv` | T°ext/HRext por zona y comuna o localidad (Anexo 1) | `res-ex-1802-2025`, Anexo 1 | `scripts/build_res1802_anexo1.py` (OCR por coordenadas) + corrección manual con las imágenes de pp. 4–11 + test de unión con `zonas_comunas.csv` |
 | `res1802_macrozonas.csv` | T°ext/HRext por macrozona | `res-ex-1802-2025`, Anexo 1 (final) | Lectura de imagen + OCR |
