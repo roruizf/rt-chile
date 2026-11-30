@@ -72,3 +72,20 @@ def test_glaser_sin_intersticial():
     exc = {"elemento": "muro", "secciones": [{"fraccion": 1, "capas": [{"nombre": "barrera", "e_m": 0.0002, "lambda": 0.2, "mu": "inf"}, EPS]}]}
     assert "exceptuado" in esq.glaser_svg(cond.calcular(exc, comuna="Dalcahue"))
     ET.fromstring(g)
+
+
+def test_glaser_eje_sd_pv_colineal_y_determinista():
+    r = cond.calcular(MURO, comuna="Dalcahue")
+    g = esq.glaser_svg(r, elemento=MURO)
+    assert g == esq.glaser_svg(r, elemento=MURO)
+    assert "S'd [m]" in g
+    raiz = ET.fromstring(g)
+    pv = next(p for p in raiz.findall(f"{NS}polyline") if p.get("class") == "pv")
+    pts = [tuple(map(float, q.split(","))) for q in pv.get("points").split()]
+    assert len(pts) == 4
+    (xa, ya), (xb, yb) = pts[0], pts[-1]
+    for x, yv in pts[1:-1]:  # colineal: dentro del redondeo de 2 decimales
+        assert abs((yv - ya) * (xb - xa) - (yb - ya) * (x - xa)) < 0.01 * abs(xb - xa) * 2
+    # x por S'd: OSB interior 0,0111·371 = 4,1181 m de 10,9662 m totales
+    assert abs((pts[1][0] - xa) / (xb - xa) - 4.1181 / 10.9662) < 1e-3
+    assert esq.glaser_svg(r) != g  # sin elemento sigue equiespaciado

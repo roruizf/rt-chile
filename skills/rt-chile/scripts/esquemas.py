@@ -90,8 +90,26 @@ def seccion_svg(elemento: dict, titulo: str = "") -> str:
     return "\n".join(out) + "\n"
 
 
-def glaser_svg(resultado: dict, seccion: str = "A") -> str:
-    """Presión de saturación y de vapor por interfaz (interior a la izquierda), con marcas donde pv >= psat."""
+def _sd_capas(elemento: dict, sec: dict, n_interfaces: int) -> list[float] | None:
+    """Sd de cada capa (interior → exterior) con las mismas exclusiones de condensacion.py; None si no calza."""
+    co = _condensacion()
+    idx = int(sec.get("indice", 1)) - 1
+    capas = [c for c in elemento["secciones"][idx]["capas"] if not c.get("exterior_ventilado")]
+    if elemento.get("elemento") == "techumbre":
+        capas = [c for c in capas if not c.get("excluir_intersticial")]
+    mu_inf = co.condiciones()["mu_infinito"]
+    sds = [co._sd(c, mu_inf) for c in capas]
+    if len(sds) != n_interfaces or any(x is None for x in sds):
+        return None
+    return sds
+
+
+def glaser_svg(resultado: dict, seccion: str = "A", elemento: dict | None = None) -> str:
+    """Presión de saturación y de vapor por interfaz (interior a la izquierda), con marcas donde pv >= psat.
+
+    Sin `elemento`, las interfaces van equiespaciadas. Con `elemento` (el mismo que se pasó a condensacion.calcular),
+    el eje x es la resistencia al vapor acumulada S'd desde la superficie interior: pv queda recta.
+    """
     sec = (resultado.get("secciones") or {}).get(seccion)
     titulo = f"Glaser {resultado.get('elemento', '')}, sección {seccion}"
     out = _abrir(ALTO, titulo)
@@ -113,8 +131,20 @@ def glaser_svg(resultado: dict, seccion: str = "A") -> str:
     serie = [(p["psat"], p["pv"], p["condensa"], p["capa"]) for p in pts] + [(psat_se, clima["pv_ext"], False, "exterior")]
     x0, x1, y0, y1 = 70.0, ANCHO - 30.0, 40.0, ALTO - 50.0
     pmax = max(max(a, b) for a, b, _, _ in serie) * 1.05
-    paso = (x1 - x0) / (len(serie) - 1)
-    xs = [x0 + paso * i for i in range(len(serie))]
+    sds = _sd_capas(elemento, sec, len(pts)) if elemento else None
+    if sds and sum(sds) > 0:
+        acum = [0.0]  # superficie interior; luego la cara exterior de cada capa, de interior a exterior
+        for sd in sds:
+            acum.append(acum[-1] + sd)
+        # serie: interior (S'd 0), interfaces hacia afuera (la última es la cara interior de la capa más exterior),
+        # superficie exterior (S'd total)
+        xs_sd = acum[:len(pts)] + [acum[-1]]
+        xs = [x0 + (x1 - x0) * v / acum[-1] for v in xs_sd]
+        eje = "S'd [m]"
+    else:
+        paso = (x1 - x0) / (len(serie) - 1)
+        xs = [x0 + paso * i for i in range(len(serie))]
+        eje = ""
 
     def y(p: float) -> float:
         return y1 - (y1 - y0) * p / pmax
@@ -137,6 +167,9 @@ def glaser_svg(resultado: dict, seccion: str = "A") -> str:
     out.append(f'<text x="{_f(x1)}" y="{_f(y0 + 8)}" text-anchor="end" font-size="10" fill="#2471a3">pv</text>')
     out.append(f'<text x="{_f(x0)}" y="{_f(ALTO - 30)}" font-size="9">interior</text>')
     out.append(f'<text x="{_f(x1)}" y="{_f(ALTO - 30)}" text-anchor="end" font-size="9">exterior</text>')
+    if eje:
+        out.append(f'<text class="eje-x" x="{_f((x0 + x1) / 2)}" y="{_f(ALTO - 30)}" text-anchor="middle" font-size="9">'
+                   f'{_t(eje)}: 0 a {_t(_num(acum[-1]))}</text>')
     riesgo = "con riesgo de condensación intersticial" if inter.get("riesgo") else "sin riesgo de condensación intersticial"
     out.append(f'<text x="{_f(ANCHO / 2)}" y="{_f(ALTO - 10)}" text-anchor="middle" font-size="10">{_t(riesgo)}</text>')
     out.append("</svg>")
@@ -150,6 +183,6 @@ if __name__ == "__main__":
     elif e.get("tipo") == "glaser":
         r = _condensacion().calcular(e["elemento"], e.get("comuna"), e.get("zona"), e.get("clima"),
                                      e.get("uso", "residencial"), bool(e.get("moho")))
-        sys.stdout.write(glaser_svg(r, e.get("seccion", "A")))
+        sys.stdout.write(glaser_svg(r, e.get("seccion", "A"), elemento=e["elemento"]))
     else:
         raise SystemExit('tipo debe ser "seccion" o "glaser"')

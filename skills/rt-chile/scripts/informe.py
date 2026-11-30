@@ -1,31 +1,24 @@
-"""Borrador de informe térmico de un proyecto (Art. 4.1.10 OGUC, DS 15/2024, y PDA/PPA).
+"""Borrador de informe de cumplimiento del Art. 4.1.10 OGUC (DS 15/2024, y PDA/PPA), en el orden del formato del MRT.
 
-Reúne zona.py, pda.py, u_check.py, ventanas.py y checklist.py en un Markdown editable. No emite un veredicto global:
-informa el estado de cada verificación, lo que falta y qué documento debe elaborar cada profesional. Es un borrador
-de trabajo: no es una memoria de cálculo ni reemplaza al profesional competente, y no se firma.
+Reúne zona.py, pda.py, u_check.py, ventanas.py, condensacion.py, soluciones.py, esquemas.py y checklist.py en un
+Markdown editable con la estructura propuesta por el MRT V1.04 (Tabla 52; ver references/recorrido-e-informe.md §3):
+portada, descripción con recorrido de la envolvente, metodología, A.1–A.6 (A.5 por unidad habitacional), B, C, D,
+soluciones, resumen, origen de los datos y límites. No emite un veredicto global: informa el estado de cada
+verificación, lo que falta y qué documento debe elaborar cada profesional. Es un borrador: no es una memoria de
+cálculo, no reemplaza al profesional competente y no se firma.
 
-Uso: python informe.py proyecto.yaml [--salida informe.md]     (ver examples/proyecto-ejemplo.yaml)
+Uso:
+  python informe.py proyecto.yaml                       # a la pantalla
+  python informe.py proyecto.yaml --salida informe.md   # un archivo
+  python informe.py proyecto.yaml --salida carpeta/     # carpeta: informe.md + esquemas/*.svg
+(carpeta = directorio existente o ruta terminada en "/"; lo demás = archivo). Formato: examples/proyecto-ejemplo.yaml,
+con claves opcionales: direccion, propietario, arquitecto, autor_informe, proposito (permiso|recepcion),
+edificacion{descripcion, superficie_util_m2, pisos, viviendas}, planos[{titulo, archivo}],
+recintos[{nombre, tipo, dentro_envolvente, motivo, uh}], elementos[{id, nombre, elemento, capas|secciones|u_declarado,
+acreditacion}] (elemento: muro|techumbre|piso_ventilado|puerta|sobrecimiento), unidades[{id, exposicion_muros_pct,
+u_muro, orientaciones, ventanas_techumbre}]. La clave vieja `ventanas` equivale a una unidad «UH-1».
 
-  nombre: "Casa Ejemplo"            # obligatorio
-  uso: residencial                  # residencial | hotel | educacion | salud
-  comuna: "Temuco"                  # obligatorio
-  altitud: 350                      # opcional; exigida en comunas multizona
-  lon_oeste: 72.6                   # opcional; exigida en comunas multizona por meridiano
-  fecha_ingreso: 2026-11-05         # ingreso del permiso a la DOM; opcional
-  lote_viviendas: 24                # residencial; opcional
-  recintos_docentes: 12             # educación; opcional
-  elementos:                        # opcional; U calculada con las λ que ENTREGA EL USUARIO, con su fuente
-    - elemento: muro                # muro | techumbre | piso_ventilado
-      capas:                        # o "secciones" (ver u_check.py) para una solución heterogénea
-        - {nombre: "Yeso-cartón", e_m: 0.0125, lambda: 0.25, fuente: "ficha del fabricante"}
-    - elemento: techumbre
-      u_declarado: 0.28             # alternativa al cálculo: U ya acreditado
-      acreditacion: "LOSCAT, código de la ficha, vigencia"
-  ventanas:                         # opcional. Residencial: por orientación. Hotel, educación, salud: solo u_ventana
-    opcion: pct                     # pct | upvm
-    exposicion_muros_pct: 100
-    orientaciones:
-      - {orientacion: Norte, sup_paramentos_m2: 40, sup_ventanas_m2: 12, u_ventana: 2.8}
+Al cargarse agrega su carpeta a sys.path (comportamiento histórico de este script) para importar sus hermanos.
 """
 from __future__ import annotations
 
@@ -38,23 +31,35 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import checklist as chk  # noqa: E402
+import condensacion as cmod  # noqa: E402
+import esquemas as emod  # noqa: E402
 import pda as pmod  # noqa: E402
+import soluciones as smod  # noqa: E402
 import u_check as ucheck  # noqa: E402
 import ventanas as vmod  # noqa: E402
 import zona as zmod  # noqa: E402
 
 DATA = Path(__file__).resolve().parents[1] / "data"
-VERIFICADO = "2026-11-05"  # fecha de la última verificación del corpus de la skill
+VERIFICADO = "2026-11-30"  # fecha de la última verificación del corpus de la skill
 VIGENCIA_DS15 = dt.date(2025, 11, 28)
 NOMBRE = {"muro": "Muro perimetral", "techumbre": "Techumbre", "piso_ventilado": "Piso ventilado"}
-PATRON_PDA = {"muro": r"^muros?( perimetral(es)?)?$", "techumbre": r"^(techo|techumbre)$", "piso_ventilado": r"^piso ventilado$"}
+NOMBRE_TODOS = {**NOMBRE, "puerta": "Puerta", "sobrecimiento": "Sobrecimiento"}
+PATRON_PDA = {"muro": r"^muros?( perimetral(es)?)?$", "techumbre": r"^(techo|techumbre)$",
+              "piso_ventilado": r"^piso ventilado$", "puerta": r"^puertas?( opacas?)?$"}
+SUBSECCION_A = [("A.1 Techumbre", "techumbre"), ("A.2 Muros perimetrales", "muro"), ("A.3 Piso ventilado", "piso_ventilado"),
+                ("A.4 Puertas", "puerta")]
+VIA_OPACO = ("aislante rotulado NCh 2251 con R100 ≥ Tabla 2/11, Informe de Ensayo NCh 851 (lab DS 10, ≤ 10 años), "
+             "Memoria de Cálculo NCh 853/3117 o solución LOSCAT vigente")
+VIA_PUERTA = "Informe de Ensayo NCh 3076/1-2 (lab DS 10), Memoria de Cálculo NCh 3137/1-2 o solución LOSCAT vigente"
 FUENTES = [
     ("DS 15/2024 en el Diario Oficial", "https://www.diariooficial.interior.gob.cl/publicaciones/2024/05/27/43860/01/2494861.pdf"),
-    ("Reglamentación térmica, MINVU", "https://www.minvu.gob.cl/nueva-reglamentacion-termica/"),
+    ("Reglamentación térmica y planilla «Análisis higrotérmico», MINVU", "https://www.minvu.gob.cl/nueva-reglamentacion-termica/"),
+    ("Manual de Reglamentación Térmica (MRT), Instituto de la Construcción", "https://www.reglamentaciontermica.cl/registro-de-cambio"),
     ("LOSCAT y listados DITEC", "https://www.minvu.gob.cl/ditec/"),
     ("Planes de descontaminación, MMA", "https://ppda.mma.gob.cl/"),
     ("Visor de normas NCh, MINVU", "https://normastecnicas.minvu.cl/"),
 ]
+SIN_ZONA = "la zona térmica no está determinada"
 
 
 def limite_pda(plan_id: str, elemento: str) -> dict | None:
@@ -84,202 +89,571 @@ def u_max_tabla12(zona: str) -> float | None:
     return None
 
 
-def _num(v: float | None) -> str:
-    return "—" if v is None else f"{v:.3f}".rstrip("0").rstrip(".").replace(".", ",")
+def _num(v: float | None, dec: int = 3) -> str:
+    return "—" if v is None else f"{v:.{dec}f}".rstrip("0").rstrip(".").replace(".", ",")
 
 
 def _estado(cumple: bool | None) -> str:
     return "**Falta dato**" if cumple is None else ("Cumple" if cumple else "**No cumple**")
 
 
+ESTADO_SOBRE = {"cumple": "Cumple", "no cumple": "**No cumple**", "falta dato": "**Falta dato**", "no aplica": "No aplica",
+                "sin exigencia": "Sin exigencia"}
+
+
 def _planes_envolvente(z: dict, uso: str) -> list[dict]:
     return [x for x in z["pda"] if x["exige_envolvente"] == "si"] if uso == "residencial" else []
 
 
-def seccion_elementos(p: dict, z: dict, faltantes: list[str], supuestos: list[str]) -> tuple[list[str], list[tuple]]:
-    uso, zona = p["uso"], z["zona"]
-    elementos = p.get("elementos") or []
+def _r_capa(c: dict) -> float | None:
+    if "R" in c:
+        return float(c["R"])
+    if c.get("e_m") is not None and c.get("lambda"):
+        return float(c["e_m"]) / float(c["lambda"]) if float(c["e_m"]) > 0 else 0.0
+    return 0.0 if c.get("e_m") == 0 else None
+
+
+def _archivo(s: str) -> str:
+    return re.sub(r"[^A-Za-z0-9_-]+", "-", str(s)).strip("-") or "elemento"
+
+
+class _Ctx:
+    """Estado compartido mientras se arma el informe."""
+
+    def __init__(self, p: dict, hoy: dt.date, carpeta: Path | None):
+        self.p, self.hoy, self.carpeta = p, hoy, carpeta
+        self.uso = p["uso"]
+        self.faltantes: list[str] = []
+        self.supuestos: list[str] = ["Obra nueva."]
+        self.origen: list[tuple[str, str]] = []
+        self.resumen: list[tuple[str, str, str]] = []
+        self.soluciones: list[str] = []
+
+    def svg(self, nombre: str, contenido: str) -> str | None:
+        if self.carpeta is None:
+            return None
+        d = self.carpeta / "esquemas"
+        d.mkdir(parents=True, exist_ok=True)
+        (d / nombre).write_text(contenido, encoding="utf-8")
+        return f"esquemas/{nombre}"
+
+
+# --------------------------------------------------------------------------------------------- secciones 1 y 2
+def _portada(c: _Ctx, z: dict | None) -> list[str]:
+    p = c.p
+    campos = [("Proyecto", p.get("nombre")), ("Dirección", p.get("direccion")), ("Propietario", p.get("propietario")),
+              ("Arquitecto", p.get("arquitecto")),
+              ("Autor (profesional competente o especialista)", p.get("autor_informe"))]
+    prop = {"permiso": "Presentación a la DOM con la solicitud de permiso de edificación",
+            "recepcion": "Presentación a la DOM con la solicitud de recepción de obra"}.get(p.get("proposito"))
+    out = ["## 1. Portada", "", "| Campo | Valor |", "|---|---|"]
+    for k, v in campos:
+        out.append(f"| {k} | {v if v else '**falta**'} |")
+        if not v:
+            c.faltantes.append(f"Portada: falta {k.split(' (')[0].lower()}.")
+    out.append(f"| Propósito del informe | {prop or '**falta** (permiso o recepción)'} |")
+    if not prop:
+        c.faltantes.append("Portada: falta el propósito (permiso o recepción).")
+    out += ["| Firmas | Fecha y firmas del autor y del arquitecto: este borrador **no se firma** |", "",
+            f"Generado: {c.hoy:%d-%m-%Y}. Corpus verificado: {VERIFICADO}.", ""]
+    if z is not None and z["estado"] != "determinada":
+        out += [f"No se puede verificar la envolvente: **{SIN_ZONA}** ({z['estado']}).", ""]
+    return out
+
+
+def _uso_emplazamiento(c: _Ctx, z: dict) -> list[str]:
+    uso, p = c.uso, c.p
+    ingreso = p.get("fecha_ingreso")
+    out = ["### 2.1 Uso y emplazamiento", "", f"- **Uso:** {uso}",
+           f"- **Comuna:** {z['comuna']} ({z['provincia']}, {z['region']})", f"- **Fecha de ingreso:** {ingreso or 'no indicada'}"]
+    if z["estado"] != "determinada":
+        escenarios = "; ".join(f"{e['zona']} ({e['condicion']})" for e in z["zonas_posibles"]) or "sin zona en la tabla oficial"
+        out += [f"- **Zona térmica:** {SIN_ZONA} ({z['estado']}); zonas posibles: {escenarios}", *[f"- {a}" for a in z["avisos"]], ""]
+        return out
+    out += [f"- **Zona térmica:** {z['zona']} (tabla MINVU de zonas)",
+            f"- **Infiltración máx. de la provincia:** {z['infiltracion_ach50_max']} (ach a 50 Pa; DS 15 Tablas 7 y 14)"]
+    c.origen += [("Zona térmica y provincia", "Tabla MINVU de zonas (`ds15-tabla-zonas`), por comuna"),
+                 ("Clase de infiltración", "DS 15 Tablas 7 y 14, por provincia")]
     planes = _planes_envolvente(z, uso)
-    out, resumen = ["## 3. Envolvente opaca (exigencia A)", ""], []
-    if not elementos:
-        faltantes.append("Composición o U acreditado de techumbre, muros y piso ventilado.")
-        return out + ["Sin elementos en los datos del proyecto: no se verificó ningún U.", ""], [("A. Envolvente opaca", "**Falta dato**", "")]
-    tabla = ["| Elemento | U proyecto (W/m²K) | U máx. (W/m²K) | Fuente de la exigencia | Estado |", "|---|---:|---:|---|---|"]
-    detalles = []
-    for e in elementos:
-        el = e["elemento"]
-        if el not in NOMBRE:
+    for x in planes:
+        out.append(f"- **PDA/PPA:** {x['nombre']}, {x['decreto']}, cobertura {x['cobertura']}: **mandan sus tablas** en vivienda (Art. 4.1.10 inc. 2°)")
+        for r in pmod.otras_exigencias(x["plan_id"]):
+            out.append(f"  - Otra exigencia del plan: {r['articulo']} ({r['decreto']}): {r['exigencia']}")
+        c.origen.append((f"Exigencias del plan {x['nombre']}", f"`{x['plan_id']}` (decreto y actos MINVU, data/pda*.csv)"))
+    if not planes and any(x["exige_envolvente"] == "si" for x in z["pda"]):
+        out.append("- **PDA/PPA:** existe un plan en la comuna, pero el inc. 2° solo aplica a viviendas: rige el 4.1.10.")
+    if not z["pda"]:
+        out.append("- **PDA/PPA:** sin plan registrado para la comuna a la fecha de verificación.")
+    elif all(x["exige_envolvente"] != "si" for x in z["pda"]):
+        out.append(f"- **PDA/PPA:** {z['pda'][0]['nombre']}, {z['pda'][0]['decreto']}: sin exigencia de envolvente registrada; rige el 4.1.10.")
+    if uso != "hotel" and z["clima_condensacion"]:
+        cl = z["clima_condensacion"][0]
+        out.append(f"- **Clima para condensación:** {_num(cl['t_ext_c'])} °C y {cl['hr_ext_pct']} % HR exterior (Res. Ex. 1802, Anexo 1)")
+        c.origen.append(("Clima exterior para condensación", "Res. Ex. 1802 Anexo 1 (`res-ex-1802-2025`), por comuna"))
+    out += [f"- Aviso: {a}" for a in z["avisos"]] + [""]
+    return out
+
+
+def _edificacion(c: _Ctx) -> list[str]:
+    e = c.p.get("edificacion") or {}
+    out = ["### 2.2 Edificación", ""]
+    if not e:
+        c.faltantes.append("Edificación: breve caracterización (descripción, superficie útil, pisos, viviendas).")
+        return out + ["Sin caracterización de la edificación en los datos.", ""]
+    for k, t in (("descripcion", "Descripción"), ("superficie_util_m2", "Superficie útil (m²)"), ("pisos", "Pisos"),
+                 ("viviendas", "Viviendas")):
+        v = e.get(k)
+        out.append(f"- **{t}:** {(_num(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else v) if v is not None else 'no indicado'}")
+    return out + [""]
+
+
+def _recorrido(c: _Ctx) -> list[str]:
+    p = c.p
+    out = ["### 2.3 Recorrido de la envolvente", "",
+           "Criterio del MRT V1.04 (Tablas 50 y 51; ver `recorrido-e-informe.md`): los recintos de las unidades habitacionales "
+           "quedan dentro; los semiabiertos o con ventilación permanente, nunca.", ""]
+    recintos = p.get("recintos") or []
+    if recintos:
+        out += ["| Recinto | Tipo | Dentro de la envolvente | Motivo | UH |", "|---|---|---|---|---|"]
+        for r in recintos:
+            out.append(f"| {r.get('nombre', '—')} | {r.get('tipo', 'vivienda')} | {'sí' if r.get('dentro_envolvente') else 'no'} | "
+                       f"{r.get('motivo', '') or '—'} | {r.get('uh', '') or '—'} |")
+        exentos = [r.get("nombre", "—") for r in recintos if vmod.exento_a5(r)]
+        if exentos:
+            out += ["", f"Recintos dentro de la envolvente exentos de A.5: {', '.join(exentos)}. {vmod.CITA_EXENTO_A5}"]
+        c.origen.append(("Recorrido de la envolvente y recintos", "datos del proyecto; criterio MRT V1.04 Tablas 50–51 (`mrt-v1-04`)"))
+    else:
+        c.faltantes.append("Recorrido de la envolvente: recintos dentro y fuera, con su motivo (MRT V1.04 Tabla 50).")
+        out.append("Sin recintos declarados.")
+    planos = p.get("planos") or []
+    if planos:
+        out += ["", "**Planos o esquemas del recorrido:**", ""]
+        base = Path(p.get("_base", "."))
+        for pl in planos:
+            ruta = base / str(pl.get("archivo", ""))
+            out.append(f"- {pl.get('titulo', 'plano')}: `{pl.get('archivo', '')}`" + ("" if ruta.exists() else " (**no encontrado**)"))
+            if not ruta.exists():
+                c.faltantes.append(f"Plano «{pl.get('titulo', pl.get('archivo', ''))}»: el archivo {pl.get('archivo', '')} no existe.")
+    else:
+        c.faltantes.append("Recorrido de la envolvente: dibujos o esquemas en planta y corte.")
+    return out + [""]
+
+
+# --------------------------------------------------------------------------------------------- sección 4 (A)
+def _elementos(c: _Ctx) -> list[dict]:
+    out = []
+    for n, e in enumerate(c.p.get("elementos") or [], start=1):
+        el = e.get("elemento")
+        if el not in NOMBRE_TODOS:
             raise ValueError(f"elemento inválido: {el}")
-        u, avisos = None, []
+        out.append({**e, "_id": _archivo(e.get("id") or f"{el}-{n}"), "_nombre": e.get("nombre") or NOMBRE_TODOS[el]})
+    return out
+
+
+def _secciones(e: dict) -> list[dict] | None:
+    if e.get("secciones"):
+        return e["secciones"]
+    if e.get("capas"):
+        return [{"fraccion": 1, "capas": e["capas"]}]
+    return None
+
+
+def _exigencia_u(c: _Ctx, z: dict, el: str) -> tuple[float | None, str]:
+    planes = _planes_envolvente(z, c.uso)
+    limites = [x for x in (limite_pda(x["plan_id"], el) for x in planes) if x]
+    nombre = NOMBRE_TODOS[el]
+    if limites:
+        lim = min(limites, key=lambda x: x["valor"])
+        umax, fuente = lim["valor"], lim["fuente"]
+        u_4110 = ucheck.exigencia(el, z["zona"], c.uso)
+        if u_4110 is not None:
+            fuente += f"; Art. 4.1.10, Tabla 1: {_num(u_4110)} (informativo)"
+            if u_4110 < umax:
+                c.supuestos.append(f"{nombre}: el Art. 4.1.10 ({_num(u_4110)}) es más estricto que el plan ({_num(umax)}). El inc. 2° remite al "
+                                   "plan, pero no hay interpretación oficial confirmada: se recomienda usar el valor más estricto o consultar a la DOM.")
+        if lim["varias_etapas"]:
+            c.supuestos.append(f"{nombre}: el plan tiene varias etapas con límites distintos; se usó el más exigente. "
+                               "Confirmar la etapa según la fecha de ingreso.")
+        return umax, fuente
+    return ucheck.exigencia(el, z["zona"], c.uso), ("DS 15 Tabla 10" if c.uso in ("educacion", "salud") else "DS 15 Tabla 1")
+
+
+def _seccion_a(c: _Ctx, z: dict) -> list[str]:
+    elementos = _elementos(c)
+    plan_id = (_planes_envolvente(z, c.uso) or [{}])[0].get("plan_id")
+    tabla = ["| Elemento | U proyecto (W/m²K) | U máx. (W/m²K) | Fuente de la exigencia | Estado |", "|---|---:|---:|---|---|"]
+    detalle: dict[str, list[str]] = {k: [] for _, k in SUBSECCION_A}
+    for e in [x for x in elementos if x["elemento"] in detalle]:
+        el, nombre = e["elemento"], e["_nombre"]
+        u, avisos, calc = None, [], None
+        secs = _secciones(e)
+        bloque = [f"**{nombre}**", ""]
         if "u_declarado" in e:
             u = float(e["u_declarado"])
             if not e.get("acreditacion"):
-                faltantes.append(f"{NOMBRE[el]}: indicar cómo se acredita el U declarado.")
-        elif e.get("capas") or e.get("secciones"):
-            secciones = e.get("secciones") or [{"fraccion": 1, "capas": e["capas"]}]
-            calc = ucheck.calcular({"elemento": el, "secciones": secciones})
-            u, avisos = calc["U"], calc["avisos"]
-            sin_fuente = [c.get("nombre", "capa") for s in secciones for c in s["capas"] if not c.get("fuente")]
-            if sin_fuente:
-                supuestos.append(f"{NOMBRE[el]}: λ o R sin fuente declarada en {', '.join(sin_fuente)}; reemplazar por ficha técnica, "
-                                 "NCh 853 (visor oficial) o ensayo.")
-            filas = [f"| {c.get('nombre', '—')} | {_num(c['e_m'] * 1000 if c.get('e_m') else None)} | {_num(c.get('lambda'))} | {_num(c.get('R'))} | {c.get('fuente', 'sin fuente')} |"
-                     for s in secciones for c in s["capas"]]
-            detalles += [f"**{NOMBRE[el]}: capas de interior a exterior** (Rsi {_num(calc['Rsi'])}, Rse {_num(calc['Rse'])}; "
-                         f"Res. Ex. 1802 Anexo 2; Rt {_num(calc['Rt'])} m²K/W)", "",
-                         "| Capa | e (mm) | λ (W/mK) | R (m²K/W) | Fuente del dato |", "|---|---:|---:|---:|---|", *filas, ""]
-            detalles += [f"> [!WARNING] {a}\n" for a in avisos]
+                c.faltantes.append(f"{nombre}: indicar cómo se acredita el U declarado.")
+            bloque.append(f"U declarado: {_num(u)} W/m²K.")
+            c.origen.append((f"U de {nombre}", "declarado en los datos del proyecto" + (f" ({e['acreditacion']})" if e.get("acreditacion") else "")))
+        elif secs:
+            calc = ucheck.calcular({"elemento": el, "secciones": secs, "zona": z["zona"], "uso": c.uso})
+            u, avisos = calc["U"], [a for a in calc["avisos"] if "zona PDA" not in a]
+            for k, s in enumerate(secs, start=1):
+                for j, cp in enumerate(s["capas"], start=1):
+                    if not cp.get("fuente"):
+                        c.supuestos.append(f"{nombre}: λ o R sin fuente declarada en {cp.get('nombre', 'capa')} (capa {j}"
+                                           + (f", sección {k}" if len(secs) > 1 else "") + "); reemplazar por ficha técnica, NCh 853 "
+                                           "(visor oficial) o ensayo.")
+                    c.origen.append((f"λ/R de «{cp.get('nombre', 'capa')}» ({nombre})", cp.get("fuente") or "sin fuente (supuesto)"))
+            filas = [f"| {cp.get('nombre', '—')} | {_num(cp['e_m'] * 1000 if cp.get('e_m') is not None else None)} | "
+                     f"{_num(cp.get('lambda'), 4)} | {_num(_r_capa(cp))} | {cp.get('fuente', 'sin fuente')} |"
+                     for s in secs for cp in s["capas"]]
+            bloque += [f"Capas de interior a exterior (Rsi {_num(calc['Rsi'])}, Rse {_num(calc['Rse'])}; Res. Ex. 1802 Anexo 2; "
+                       f"Rt {_num(calc['Rt'])} m²K/W; método simplificado propio de `u_check.py`)", "",
+                       "| Capa | e (mm) | λ (W/mK) | R (m²K/W) | Fuente del dato |", "|---|---:|---:|---:|---|", *filas, ""]
+            if "R100_exigido" in calc:
+                bloque.append(f"Vía R100: aislante {_num(calc['R100_aislante'])} frente a {_num(calc['R100_exigido'])} "
+                              f"({calc['fuente_r100']}): {_estado(calc['cumple_r100'])}.")
+            ruta = c.svg(f"{e['_id']}-seccion.svg", emod.seccion_svg({"elemento": el, "secciones": secs}, nombre))
+            if ruta:
+                bloque += ["", f"![Sección de {nombre}]({ruta})"]
         else:
-            faltantes.append(f"{NOMBRE[el]}: capas o U acreditado.")
-        limites = [limite_pda(x["plan_id"], el) for x in planes]
-        limites = [x for x in limites if x]
-        if limites:
-            lim = min(limites, key=lambda x: x["valor"])
-            umax, fuente = lim["valor"], lim["fuente"]
-            u_4110 = ucheck.exigencia(el, zona, uso)
-            if u_4110 is not None:
-                fuente += f"; Art. 4.1.10, Tabla 1: {_num(u_4110)} (informativo)"
-                if u_4110 < umax:
-                    supuestos.append(f"{NOMBRE[el]}: el Art. 4.1.10 ({_num(u_4110)}) es más estricto que el plan ({_num(umax)}). El inc. 2° remite al "
-                                     "plan, pero no hay interpretación oficial confirmada: se recomienda usar el valor más estricto o consultar a la DOM.")
-            if lim["varias_etapas"]:
-                supuestos.append(f"{NOMBRE[el]}: el plan tiene varias etapas con límites distintos; se usó el más exigente. "
-                                 "Confirmar la etapa según la fecha de ingreso.")
-        else:
-            umax = ucheck.exigencia(el, zona, uso)
-            fuente = "DS 15 Tabla 10" if uso in ("educacion", "salud") else "DS 15 Tabla 1"
+            c.faltantes.append(f"{nombre}: capas o U acreditado.")
+            bloque.append("Sin capas ni U declarado.")
+        umax, fuente = _exigencia_u(c, z, el)
         cumple = None if u is None or umax is None else u <= umax + 1e-9
+        via = (f"Vía declarada: {e['acreditacion']}." if e.get("acreditacion")
+               else f"Vía: **por acreditar** ({VIA_PUERTA if el == 'puerta' else VIA_OPACO}).")
         if e.get("acreditacion"):
             fuente += f"; acreditación declarada: {e['acreditacion']}"
-        tabla.append(f"| {NOMBRE[el]} | {_num(u)} | {_num(umax)} | {fuente} | {_estado(cumple)} |")
-        resumen.append((f"A. {NOMBRE[el]}", _estado(cumple), f"U {_num(u)} / máx. {_num(umax)}"))
+        bloque += ["", f"U proyecto {_num(u)} W/m²K; U máx. {_num(umax)} W/m²K ({fuente}). {via} Estado: {_estado(cumple)}.",
+                   *[f"- {a}" for a in avisos], ""]
+        detalle[el] += bloque
+        tabla.append(f"| {nombre} | {_num(u)} | {_num(umax)} | {fuente} | {_estado(cumple)} |")
+        c.resumen.append((f"A. {nombre}", _estado(cumple), f"U {_num(u)} / máx. {_num(umax)}"))
+        if cumple is False and secs:
+            alts = (smod.alternativas_puerta if el == "puerta" else smod.alternativas_opaco)(
+                {"elemento": el, "secciones": secs}, z["zona"], c.uso, plan_id)
+            c.soluciones += _render_alternativas(f"{nombre} (U {_num(u)} > {_num(umax)})", alts)
     faltan = [NOMBRE[k] for k in NOMBRE if k not in {e["elemento"] for e in elementos}]
     if faltan:
-        faltantes.append(f"Elementos no entregados: {', '.join(faltan)}.")
-    return out + tabla + ["", *detalles], resumen
+        c.faltantes.append(f"Elementos no entregados: {', '.join(faltan)}.")
+    c.origen.append(("U máximo de cada elemento", "DS 15 Tabla 1 o 10 (`ds15-2024`), o la tabla del plan si rige"))
+    out = ["## 4. Exigencia A: envolvente", ""] + (tabla if len(tabla) > 2 else
+                                                   ["Sin elementos en los datos del proyecto: no se verificó ningún U.", ""])
+    if len(tabla) > 2:
+        out.append("")
+    for titulo, k in SUBSECCION_A:
+        out += [f"### {titulo}", ""] + (detalle[k] or ["Sin elementos de este tipo en los datos.", ""])
+    out += _a5(c, z) + _a6(c, z, elementos, plan_id)
+    return out
 
 
-def seccion_ventanas(p: dict, z: dict, faltantes: list[str]) -> tuple[list[str], list[tuple]]:
-    uso, zona = p["uso"], z["zona"]
+def _unidades(p: dict) -> list[dict]:
+    if p.get("unidades"):
+        return list(p["unidades"])
     v = p.get("ventanas")
-    out = ["## 4. Ventanas (exigencia A)", ""]
-    if not v:
-        faltantes.append("Ventanas: superficies y U por orientación (residencial) o U de la ventana (otros usos).")
-        return out + ["Sin ventanas en los datos del proyecto: no se verificaron.", ""], [("A. Ventanas", "**Falta dato**", "")]
+    if not v or not v.get("orientaciones"):
+        return []
+    upvm = v.get("opcion") == "upvm"
+    ors = [dict(o, sup_paramentos_upvm_m2=o["sup_paramentos_m2"]) if upvm else dict(o) for o in v["orientaciones"]]
+    u_muro = next((o["u_muro"] for o in v["orientaciones"] if "u_muro" in o), None)
+    uh = {"id": "UH-1", "exposicion_muros_pct": v.get("exposicion_muros_pct", 100), "orientaciones": ors,
+          "ventanas_techumbre": v.get("ventanas_techumbre", [])}
+    if u_muro is not None:
+        uh["u_muro"] = u_muro
+    return [uh]
+
+
+def _a5(c: _Ctx, z: dict) -> list[str]:
+    out = ["### A.5 Ventanas por unidad habitacional", ""]
+    uso, zona, p = c.uso, z["zona"], c.p
+    v = p.get("ventanas")
     if uso != "residencial":
+        if not v:
+            c.faltantes.append("Ventanas: U de la ventana (DS 15 Tabla 12).")
+            c.resumen.append(("A.5 Ventanas", "**Falta dato**", ""))
+            return out + ["Sin ventanas en los datos del proyecto: no se verificaron.", ""]
         umax = u_max_tabla12(zona)
         u = max((float(o["u_ventana"]) for o in v.get("orientaciones", [])), default=v.get("u_ventana"))
         cumple = None if u is None or umax is None else float(u) <= umax + 1e-9
+        c.resumen.append(("A.5 Ventanas", _estado(cumple), f"U {_num(u)} / máx. {_num(umax)}"))
         return out + [f"U de ventana {_num(u)} W/m²K frente a U máx. {_num(umax)} (DS 15 Tabla 12): {_estado(cumple)}. "
-                      "Este uso no verifica % por orientación ni Upvm.", ""], [("A. Ventanas", _estado(cumple), f"U {_num(u)} / máx. {_num(umax)}")]
-    if _planes_envolvente(z, uso):
-        nombres = ", ".join(x["nombre"] for x in _planes_envolvente(z, uso))
-        comando = f"python scripts/pda.py \"{z['comuna']}\""
-        faltantes.append(f"Ventanas: contrastar con las tablas del plan ({nombres}) usando `{comando}`.")
-        return out + [f"Rigen las tablas de ventanas de **{nombres}**, que prevalecen en vivienda (Art. 4.1.10 inc. 2°). "
-                      f"Este borrador no las evalúa de forma automática: revísalas con `{comando}`.", ""], \
-            [("A. Ventanas", "**Revisar con el plan**", nombres)]
-    r = vmod.verificar({**v, "zona": zona})
-    if r["opcion"] == "pct":
-        tabla = ["| Orientación | U ventana | % proyecto | % máx. | Estado |", "|---|---:|---:|---:|---|"]
-        tabla += [f"| {x['orientacion']} | {_num(x['u_ventana'])} | {_num(x['pct_proyecto'])} | {_num(x['pct_max'])} | {_estado(x['cumple'])} |" for x in r["resultado"]]
-        cita = "DS 15 Tablas 3 y 4"
+                      "Este uso no verifica % por orientación ni Upvm.", ""]
+    unidades = _unidades(p)
+    if not unidades:
+        c.faltantes.append("Ventanas: superficies y U por orientación de cada unidad habitacional.")
+        c.resumen.append(("A.5 Ventanas", "**Falta dato**", ""))
+        return out + ["Sin unidades habitacionales con ventanas en los datos del proyecto: no se verificaron.", ""]
+    planes = _planes_envolvente(z, uso)
+    plan_id = planes[0]["plan_id"] if planes else None
+    for uh in unidades:
+        r = vmod.verificar_uh(uh, zona, plan_id)
+        out += [f"#### UH {r['uh']}", "", f"Régimen: {'plan (' + r['fuentes'][0] + ')' if r['regimen'] == 'pda' else 'DS 15 (1.A.5)'}; "
+                f"vía: {r['via']}.", "", "| Orientación | U ventana | % proyecto | % máx. | Estado |", "|---|---:|---:|---:|---|"]
+        for o in r["orientaciones"]:
+            if o.get("pct_max") is None and o.get("pct_proyecto") is None:
+                continue
+            out.append(f"| {o['orientacion']} | {_num(o['u_ventana'])} | {_num(o['pct_proyecto'])} | {_num(o['pct_max'])} | {_estado(o['cumple'])} |")
+        for o in r["orientaciones"]:
+            alt = o.get("alternativa_upvm")
+            if alt:
+                out.append(f"- Upvm {o['orientacion']}: {_num(alt['Upvm'])} frente a {_num(alt['Upvm_max'])} (DS 15 Tabla 5): {_estado(alt['cumple'])}.")
+        for t in r["techumbre"]:
+            out.append(f"- Ventana en techumbre {t['id']}: U {_num(t['u'])} frente a {_num(t['u_max'])} ({t['fuente']}): {_estado(t['cumple'])}.")
+        if r["regimen"] == "pda":
+            out.append("- Se usó la última etapa del plan. **Revisar con el plan** la etapa que corresponde a la fecha de ingreso.")
+            info = r["informativo_ds15"]
+            out.append("- Informativo DS 15 (Tabla 3): " + "; ".join(
+                f"{o['orientacion']} {_num(o['pct_max'])} %" for o in info["orientaciones"]) + ".")
+        out += [f"- {a}" for a in r["avisos"]]
+        for f in r["faltantes"]:
+            c.faltantes.append(f"UH {r['uh']}: {f}.")
+        out.append("")
+        c.resumen.append((f"A.5 UH {r['uh']}", _estado(r["cumple"]), f"régimen {r['regimen']}, vía {r['via']}"
+                          + ("; **Revisar con el plan**" if r["regimen"] == "pda" else "")))
+        originales = {o["orientacion"]: o for o in uh.get("orientaciones", [])}
+        for o in r["orientaciones"]:
+            if o["cumple"] is False and o["orientacion"] in originales and not (o.get("alternativa_upvm") or {}).get("cumple"):
+                alts = smod.alternativas_ventanas(originales[o["orientacion"]], zona, uh.get("u_muro"), plan_id)
+                c.soluciones += _render_alternativas(f"Ventanas {o['orientacion']} de la UH {r['uh']} "
+                                                     f"({_num(o['pct_proyecto'])} % > {_num(o['pct_max'])} %)", alts)
+    c.origen.append(("Superficies y U de ventanas", "datos del proyecto por unidad habitacional; exigencia DS 15 Tablas 3–5 o tabla del plan"))
+    return out
+
+
+def _a6(c: _Ctx, z: dict, elementos: list[dict], plan_id: str | None) -> list[str]:
+    out = ["### A.6 Sobrecimiento", ""]
+    sobres = [e for e in elementos if e["elemento"] == "sobrecimiento"]
+    if not sobres:
+        c.faltantes.append("A.6 Sobrecimiento: indicar si existe (con su aislante) o el motivo si no existe (p. ej. casa sobre pilotes).")
+        c.resumen.append(("A.6 Sobrecimiento", "**Falta dato**", ""))
+        return out + ["Sin sobrecimiento declarado en los datos.", ""]
+    for e in sobres:
+        entrada = {"zona": z["zona"], "uso": c.uso, "existe": e.get("existe", True), "motivo": e.get("motivo"),
+                   "aislante": e.get("aislante"), "plan_id": plan_id if c.uso == "residencial" else None}
+        if "r100" in e:
+            entrada["r100"] = e["r100"]
+        r = ucheck.sobrecimiento(entrada)
+        estado = ESTADO_SOBRE[r["estado"]]
+        out += [f"**{e['_nombre']}**: {estado}. R100 proyecto {_num(r['r100_proyecto'])}; mínimo {_num(r['r100_min'])} "
+                f"({r['fuente_exigencia'] or '—'}). {r['cita']}.", *[f"- {a}" for a in r["avisos"]], ""]
+        c.resumen.append(("A.6 Sobrecimiento", estado, f"R100 {_num(r['r100_proyecto'])} / mín. {_num(r['r100_min'])}"))
+        if r["estado"] == "falta dato":
+            c.faltantes.append("A.6 Sobrecimiento: aislante (e_m y λ) o R100 declarado.")
+        if r["estado"] == "no cumple":
+            c.soluciones += _render_alternativas("Sobrecimiento", smod.alternativas_sobrecimiento(entrada))
+    return out
+
+
+# --------------------------------------------------------------------------------------------- secciones 5 a 8
+def _seccion_b(c: _Ctx, z: dict) -> list[str]:
+    out = ["## 5. Exigencia B: condensación", ""]
+    if c.uso == "hotel":
+        c.resumen.append(("B, C y D", "Exento", "DS 15 num. 1.B, 1.C y 1.D"))
+        return out + ["Exento: los hoteles no verifican condensación (DS 15; `vias-acreditacion.md` §2).", ""]
+    out += ["Cálculo de apoyo en un momento único, con las condiciones de la Res. Ex. 1802 (interior 19 °C y 75 %, clima del "
+            "Anexo 1, Rsi/Rse del Anexo 2) y el método de la planilla MINVU. La exigencia se acredita con la planilla MINVU "
+            "«Análisis higrotérmico» o una memoria de cálculo (DS 15 num. 1.B; Res. Ex. 1802).", ""]
+    elementos = [e for e in _elementos(c) if e["elemento"] in NOMBRE]
+    riesgos, sin_calculo = [], []
+    for el in ("techumbre", "muro", "piso_ventilado"):
+        grupo = [e for e in elementos if e["elemento"] == el]
+        if not grupo:
+            continue
+        out += [f"#### B: {NOMBRE[el]}", ""]
+        for e in grupo:
+            secs = _secciones(e)
+            if not secs:
+                c.faltantes.append(f"B: {e['_nombre']}: sin capas (con μ) no se calcula la condensación.")
+                sin_calculo.append(e["_nombre"])
+                out += [f"**{e['_nombre']}**: sin capas declaradas; no se calcula.", ""]
+                continue
+            el_dict = {"elemento": el, "secciones": secs}
+            r = cmod.calcular(el_dict, comuna=z["comuna"], zona=z["zona"], uso=c.uso)
+            for f in r["faltantes"]:
+                c.faltantes.append(f"B: {e['_nombre']}: {f}.")
+            for s in secs:
+                for cp in s["capas"]:
+                    if ("mu" in cp or "sd_m" in cp) and not cp.get("fuente_mu"):
+                        c.supuestos.append(f"{e['_nombre']}: μ o Sd sin fuente declarada en {cp.get('nombre', 'capa')}.")
+                    if "mu" in cp or "sd_m" in cp:
+                        c.origen.append((f"μ/Sd de «{cp.get('nombre', 'capa')}» ({e['_nombre']})", cp.get("fuente_mu") or "sin fuente (supuesto)"))
+            out.append(f"**{e['_nombre']}**" + (f" (excepciones Res. Ex. 1802 num. 1.3: {', '.join(r['excepciones_aplicadas'])})"
+                                                 if r["excepciones_aplicadas"] else ""))
+            out.append("")
+            for letra in ("A", "B"):
+                sec = r["secciones"].get(letra)
+                if not sec:
+                    continue
+                sup = sec["superficial"]
+                out.append(f"- Sección {letra}: Rt {_num(sec['Rt'])} m²K/W; θsi {_num(sup['theta_si'])} °C; φsi {_num(sup['phi_si_pct'])} % "
+                           f"frente a {_num(r['phi_crit_pct'])} %: superficial {'**con riesgo**' if sup['riesgo'] else 'sin riesgo'}.")
+                it = sec["intersticial"]
+                if it is None:
+                    out.append(f"- Sección {letra}: intersticial **falta dato** (μ o Sd de alguna capa).")
+                elif it.get("exceptuado"):
+                    out.append(f"- Sección {letra}: intersticial exceptuado (Res. Ex. 1802 num. 1.3).")
+                else:
+                    out += ["", "| Interfaz (desde el exterior) | Capa | θ (°C) | psat (Pa) | pv (Pa) | Condensa |", "|---:|---|---:|---:|---:|---|"]
+                    out += [f"| {i['posicion']} | {i['capa']} | {_num(i['theta'])} | {_num(i['psat'])} | {_num(i['pv'])} | "
+                            f"{'**sí**' if i['condensa'] else 'no'} |" for i in it["interfaces"]]
+                    out += ["", f"- Sección {letra}: intersticial {'**con riesgo**' if it['riesgo'] else 'sin riesgo'}."]
+            ruta = c.svg(f"{e['_id']}-glaser.svg", emod.glaser_svg(r, "A", elemento=el_dict))
+            if ruta:
+                out += ["", f"![Glaser de {e['_nombre']}]({ruta})"]
+            out += [""] + [f"- {a}" for a in r["avisos"]] + [""]
+            riesgos.append(r["riesgo"])
+    if not elementos:
+        c.faltantes.append("B: capas de techumbre, muros y piso ventilado (con μ) para el cálculo de condensación.")
+        out += ["Sin elementos opacos en los datos.", ""]
+    c.origen.append(("Condiciones de condensación", "Res. Ex. 1802 num. 1.1–1.3, Anexos 1 y 2 (`res-ex-1802-2025`)"))
+    apoyo = ("cálculo de apoyo con riesgo" if any(x is True for x in riesgos) else
+             "cálculo de apoyo con datos faltantes" if (any(x is None for x in riesgos) or sin_calculo or not riesgos)
+             else "cálculo de apoyo sin riesgo")
+    c.resumen.append(("B. Condensación", "Por acreditar", f"{apoyo}; planilla MINVU o memoria NCh 1973 + Res. Ex. 1802"))
+    return out
+
+
+def _seccion_c(c: _Ctx, z: dict) -> list[str]:
+    out = ["## 6. Exigencia C: infiltración y permeabilidad", ""]
+    if c.uso == "hotel":
+        return out + ["Exento: los hoteles no verifican infiltración ni permeabilidad (DS 15).", ""]
+    filas = [x for x in chk.checklist(c.p).splitlines() if x.startswith("| C |")]
+    out += ["Exigencia declarativa (no se calcula): se acredita con los documentos de la tabla.", "",
+            "| Ex. | Qué | Vía / documento | Elabora · firma | Etapa |", "|---|---|---|---|---|", *filas, ""]
+    if _planes_envolvente(z, c.uso):
+        out += ["> [!WARNING] Esta tabla describe el régimen general del DS 15. En vivienda con plan, las muestras de infiltración, "
+                "los sellos y las condiciones de condensación son **las del plan**: revísalas con `scripts/pda.py`.", ""]
+    c.resumen += [("C. Infiltración", "Por acreditar", "Ensayo NCh 3295 en obra terminada, para la recepción"),
+                  ("C. Permeabilidad", "Por acreditar", "Ensayo NCh 3296/3297 o LOSCAT")]
+    return out
+
+
+def _seccion_d(c: _Ctx) -> list[str]:
+    out = ["## 7. Exigencia D: ventilación", ""]
+    if c.uso == "hotel":
+        return out + ["Exento (DS 15).", ""]
+    if c.uso == "salud":
+        c.resumen.append(("D. Ventilación", "Eximida", "DS 15 num. 2.D"))
+        return out + ["Eximida: los recintos de salud no verifican la exigencia D (DS 15 num. 2.D).", ""]
+    c.resumen.append(("D. Ventilación", "Por acreditar", "Informe de tasa"))
+    return out + ["Exigencia declarada, sin cálculo en este borrador: caudal mínimo de ventilación según NCh 3308/3309 (en su edición "
+                  "oficial; ver `normas-nch.md`). Vía: informe de cumplimiento de la tasa, que puede apoyarse en la planilla oficial "
+                  "MINVU de ventilación. Elabora un profesional (p. ej. ingeniero mecánico) y lo suscribe el arquitecto.", ""]
+
+
+def _render_alternativas(titulo: str, alts: list[dict]) -> list[str]:
+    if not alts:
+        return []
+    out = [f"**{titulo}**", ""]
+    for a in alts:
+        estado = "cumple" if a["cumple"] is True else ("no cumple" if a["cumple"] is False else "falta dato")
+        extra = f" Falta: {a['faltante']}." if a.get("faltante") else ""
+        out.append(f"- {a['descripcion']}: **{estado}**. Vía: {a['via']}. Ejecuta: {a['ejecuta']}. Cita: {a['cita']}.{extra}")
+    return out + [""]
+
+
+# --------------------------------------------------------------------------------------------- 9 a 11 y armado
+def _resumen(c: _Ctx, sin_zona: bool = False) -> list[str]:
+    out = ["## 9. Resumen, supuestos y datos faltantes", ""]
+    if sin_zona:
+        out += [f"No se verificó la envolvente porque **{SIN_ZONA}**. Este informe **no declara que el proyecto cumpla**.", ""]
     else:
-        tabla = ["| Orientación | U ventana | Upvm proyecto | Upvm máx. | Estado |", "|---|---:|---:|---:|---|"]
-        tabla += [f"| {x['orientacion']} | {_num(x['u_ventana'])} | {_num(x['Upvm'])} | {_num(x['Upvm_max'])} | {_estado(x['cumple'])} |" for x in r["resultado"]]
-        cita = "DS 15 Tabla 5"
-    return out + tabla + ["", f"Fuente: {cita}.", *[f"- {a}" for a in r["avisos"]], ""], \
-        [("A. Ventanas", _estado(r["cumple_todo"]), f"opción {r['opcion']}")]
+        out += ["Estado de cada verificación. Este informe **no declara que el proyecto cumpla**: las exigencias "
+                "pendientes se acreditan con los documentos indicados en cada sección.", "",
+                "| Verificación | Estado | Detalle |", "|---|---|---|", *[f"| {a} | {b} | {d} |" for a, b, d in c.resumen], ""]
+    out += ["**Supuestos:**", "", *[f"- {x}" for x in c.supuestos], "", "**Datos faltantes:**", ""]
+    out += [f"- {x}" for x in dict.fromkeys(c.faltantes)] or ["- Ninguno en lo que este borrador verifica."]
+    out += ["", "**A revisar siempre:** vigencia de la ficha LOSCAT a la fecha del permiso (la mayoría de la E14 vence en diciembre de 2026) "
+            "y registros vigentes DS 10 y DS 135.", ""]
+    return out
 
 
-def generar(p: dict, hoy: dt.date | None = None) -> str:
+def _origen(c: _Ctx) -> list[str]:
+    out = ["## 10. Origen de los datos", "", "| Dato | Origen |", "|---|---|"]
+    out += [f"| {a} | {b} |" for a, b in dict.fromkeys(c.origen + [("Datos del proyecto", "archivo entregado por el usuario")])]
+    return out + [""]
+
+
+def cierre(sin_zona: bool = False) -> list[str]:
+    nota = [f"Como {SIN_ZONA}, este borrador no verifica la envolvente: indicar la altitud o el meridiano del terreno.", ""] if sin_zona else []
+    return ["## 11. Límites y fuentes oficiales", "", *nota,
+            "Orientación técnica para apoyar el trabajo profesional. La responsabilidad de los cálculos y de lo que se presente a la DOM es de quien los firma. "
+            "Las normas NCh son propiedad del INN y este informe no reproduce su contenido. Estructura según el formato propuesto "
+            "por el MRT V1.04 (Tabla 52).", "",
+            *[f"- {t}: {u}" for t, u in FUENTES], ""]
+
+
+def _generar(p: dict, hoy: dt.date | None, carpeta: Path | None) -> str:
     hoy = hoy or dt.date.today()
     if p.get("uso") not in chk.TABLAS:
         raise ValueError("uso debe ser residencial, hotel, educacion o salud")
     if not p.get("comuna") or not p.get("nombre"):
         raise ValueError("faltan datos obligatorios: nombre y comuna")
-    uso, faltantes, supuestos = p["uso"], [], ["Obra nueva."]
-    z = zmod.zona(p["comuna"], p.get("altitud"), p.get("lon_oeste"))
+    c = _Ctx(p, hoy, carpeta)
+    _elementos(c)  # valida los elementos antes de todo
     ingreso = p.get("fecha_ingreso")
     if ingreso is None:
-        supuestos.append(f"Permiso ingresado desde el {VIGENCIA_DS15:%d-%m-%Y}, cuando rige el DS 15 (OGUC Art. 1.1.3).")
+        c.supuestos.append(f"Permiso ingresado desde el {VIGENCIA_DS15:%d-%m-%Y}, cuando rige el DS 15 (OGUC Art. 1.1.3).")
     elif dt.date.fromisoformat(str(ingreso)) < VIGENCIA_DS15:
-        supuestos.append("El ingreso es anterior al 28-11-2025: podría regir el texto anterior del 4.1.10. Este informe aplica el DS 15 solo como referencia.")
-
-    cab = [f"# Informe térmico preliminar: {p['nombre']}", "",
+        c.supuestos.append("El ingreso es anterior al 28-11-2025: podría regir el texto anterior del 4.1.10. Este informe aplica el DS 15 solo como referencia.")
+    z = zmod.zona(p["comuna"], p.get("altitud"), p.get("lon_oeste"))
+    cab = [f"# Informe de cumplimiento Art. 4.1.10 OGUC: {p['nombre']}", "",
            "> [!WARNING] Borrador de trabajo generado con la skill rt-chile. **No es una memoria de cálculo, no se firma** y no "
            "reemplaza al profesional competente, al arquitecto, al laboratorio DS 10, al consultor DS 135 ni a la DOM. "
-           "Verifica cada exigencia en las fuentes oficiales de la sección 7 antes de usarla.", "",
-           f"Generado: {hoy:%d-%m-%Y}. Corpus verificado: {VERIFICADO}.", ""]
-
-    datos = ["## 2. Datos, zona y plan de descontaminación", "",
-             f"- **Uso:** {uso}", f"- **Comuna:** {z['comuna']} ({z['provincia']}, {z['region']})",
-             f"- **Fecha de ingreso:** {ingreso or 'no indicada'}"]
+           "Verifica cada exigencia en las fuentes oficiales de la sección 11 antes de usarla.", ""]
+    portada = _portada(c, z)
+    descripcion = ["## 2. Descripción del proyecto", ""] + _uso_emplazamiento(c, z)
     if z["estado"] != "determinada":
-        escenarios = "; ".join(f"{e['zona']} ({e['condicion']})" for e in z["zonas_posibles"]) or "sin zona en la tabla oficial"
-        faltantes.append("Altitud o meridiano del terreno para determinar la zona térmica.")
-        cuerpo = cab + ["## 1. Resumen", "", f"No se puede verificar la envolvente: **la zona térmica no está determinada** ({z['estado']}).", "",
-                        *datos, f"- **Zonas posibles:** {escenarios}", *[f"- {a}" for a in z["avisos"]], "",
-                        "## Datos faltantes", "", *[f"- {x}" for x in faltantes], ""]
-        return "\n".join(cuerpo + cierre())
-    datos += [f"- **Zona térmica:** {z['zona']} (tabla MINVU de zonas)",
-              f"- **Infiltración máx. de la provincia:** {z['infiltracion_ach50_max']} (ach a 50 Pa; DS 15 Tablas 7 y 14)"]
-    planes = _planes_envolvente(z, uso)
-    for x in planes:
-        datos.append(f"- **PDA/PPA:** {x['nombre']}, {x['decreto']}, cobertura {x['cobertura']}: **mandan sus tablas** en vivienda (Art. 4.1.10 inc. 2°)")
-    if not planes and any(x["exige_envolvente"] == "si" for x in z["pda"]):
-        datos.append("- **PDA/PPA:** existe un plan en la comuna, pero el inc. 2° solo aplica a viviendas: rige el 4.1.10.")
-    if not z["pda"]:
-        datos.append("- **PDA/PPA:** sin plan registrado para la comuna a la fecha de verificación.")
-    elif all(x["exige_envolvente"] != "si" for x in z["pda"]):
-        datos.append(f"- **PDA/PPA:** {z['pda'][0]['nombre']}, {z['pda'][0]['decreto']}: sin exigencia de envolvente registrada; rige el 4.1.10.")
-    if uso != "hotel" and z["clima_condensacion"]:
-        c = z["clima_condensacion"][0]
-        datos.append(f"- **Clima para condensación:** {_num(c['t_ext_c'])} °C y {c['hr_ext_pct']} % HR exterior (Res. Ex. 1802, Anexo 1)")
-    datos += [f"- Aviso: {a}" for a in z["avisos"]]
-
-    sec_e, res_e = seccion_elementos(p, z, faltantes, supuestos)
-    sec_v, res_v = seccion_ventanas(p, z, faltantes)
-    documentos = chk.checklist(p).split("## Exigencias y documentos", 1)[1].split("> Orientación técnica", 1)[0].strip()
-
-    aviso_plan = ["> [!WARNING] Esta tabla describe el régimen general del DS 15. En vivienda con plan, las muestras de infiltración, "
-                  "los sellos y las condiciones de condensación son **las del plan**: revísalas con `scripts/pda.py`.", ""]
-    resumen = ["## 1. Resumen", "", "Estado de cada verificación. Este informe **no declara que el proyecto cumpla**: las exigencias "
-               "pendientes se acreditan con los documentos de la sección 5.", "",
-               "| Verificación | Estado | Detalle |", "|---|---|---|"]
-    resumen += [f"| {a} | {b} | {c} |" for a, b, c in res_e + res_v]
-    if uso == "hotel":
-        resumen.append("| B, C y D | Exento | DS 15 num. 1.B, 1.C y 1.D |")
-    else:
-        resumen += ["| B. Condensación | Por acreditar | Memoria NCh 1973 + Res. Ex. 1802 |",
-                    "| C. Infiltración | Por acreditar | Ensayo NCh 3295 en obra terminada, para la recepción |",
-                    "| C. Permeabilidad | Por acreditar | Ensayo NCh 3296/3297 o LOSCAT |"]
-        resumen.append("| D. Ventilación | Eximida | DS 15 num. 2.D |" if uso == "salud" else "| D. Ventilación | Por acreditar | Informe de tasa |")
-
-    pendientes = ["## 6. Supuestos y datos faltantes", "", "**Supuestos:**", "", *[f"- {x}" for x in supuestos], "", "**Datos faltantes:**", ""]
-    pendientes += [f"- {x}" for x in faltantes] or ["- Ninguno en lo que este borrador verifica."]
-    pendientes += ["", "**A revisar siempre:** vigencia de la ficha LOSCAT a la fecha del permiso (la mayoría de la E14 vence en diciembre de 2026) "
-                   "y registros vigentes DS 10 y DS 135.", ""]
-    return "\n".join(cab + resumen + [""] + datos + [""] + sec_e + sec_v + ["## 5. Exigencias, documentos y firmas", "", *(aviso_plan if planes else []), documentos, ""] + pendientes + cierre())
+        c.faltantes.append("Altitud o meridiano del terreno para determinar la zona térmica.")
+        descripcion = descripcion[:2] + [f"No se puede verificar la envolvente: **{SIN_ZONA}**.", ""] + descripcion[2:]
+        return "\n".join(cab + portada + descripcion + _resumen(c, sin_zona=True) + cierre(sin_zona=True))
+    descripcion += _edificacion(c) + _recorrido(c)
+    metodologia = ["## 3. Metodología", "",
+                   "Planillas y herramientas usadas (scripts de la skill rt-chile, algoritmos propios que no reproducen normas NCh):", "",
+                   "- `zona.py` y `pda.py`: zona térmica, provincia y plan de descontaminación por comuna.",
+                   "- `u_check.py`: U por resistencias en serie (método simplificado; límites superior e inferior en soluciones heterogéneas, "
+                   "Res. Ex. 1802 num. 3), vía R100 y sobrecimiento.",
+                   "- `ventanas.py`: A.5 por unidad habitacional (tabla del plan, OGT, Tabla 3, Upvm y ventanas en techumbre).",
+                   "- `condensacion.py`: condensación superficial e intersticial en un momento único (Res. Ex. 1802), con el método de la "
+                   "planilla MINVU «Análisis higrotérmico» (paridad comprobada con la planilla v2026.07.13).",
+                   "- `soluciones.py`: aislante mínimo y alternativas recalculadas; `esquemas.py`: secciones y diagramas de Glaser.",
+                   "- `checklist.py`: exigencias C y documentos.", "",
+                   "Las λ y μ las entrega el usuario con su fuente; las que no la tienen se declaran como supuestos (sección 9).", ""]
+    a = _seccion_a(c, z)
+    b, cc, d = _seccion_b(c, z), _seccion_c(c, z), _seccion_d(c)
+    sol = ["## 8. Soluciones para lo que no cumple", ""] + (c.soluciones or ["No hay incumplimientos calculados que requieran alternativas.", ""])
+    return "\n".join(cab + portada + descripcion + metodologia + a + b + cc + d + sol + _resumen(c) + _origen(c) + cierre())
 
 
-def cierre() -> list[str]:
-    return ["## 7. Límites y fuentes oficiales", "",
-            "Orientación técnica para apoyar el trabajo profesional. La responsabilidad de los cálculos y de lo que se presente a la DOM es de quien los firma. "
-            "Las normas NCh son propiedad del INN y este informe no reproduce su contenido.", "",
-            *[f"- {t}: {u}" for t, u in FUENTES], ""]
+def generar(p: dict, hoy: dt.date | None = None) -> str:
+    """Informe en Markdown (sin escribir archivos)."""
+    return _generar(p, hoy, None)
+
+
+def generar_carpeta(p: dict, carpeta, hoy: dt.date | None = None) -> Path:
+    """Escribe <carpeta>/informe.md y <carpeta>/esquemas/<id>-seccion.svg y <id>-glaser.svg, enlazados desde el informe."""
+    carpeta = Path(carpeta)
+    carpeta.mkdir(parents=True, exist_ok=True)
+    texto = _generar(p, hoy, carpeta)
+    destino = carpeta / "informe.md"
+    destino.write_text(texto, encoding="utf-8")
+    return destino
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Borrador de informe térmico de un proyecto")
+    ap = argparse.ArgumentParser(description="Borrador de informe de cumplimiento del Art. 4.1.10")
     ap.add_argument("proyecto", help="archivo .yaml o .json")
-    ap.add_argument("--salida", help="archivo Markdown de salida (por defecto, la pantalla)")
+    ap.add_argument("--salida", help="archivo Markdown, o carpeta (directorio existente o ruta terminada en /) para informe.md + SVG")
     args = ap.parse_args()
-    texto = generar(chk._load(args.proyecto))
-    if args.salida:
-        Path(args.salida).write_text(texto, encoding="utf-8")
+    p = chk._load(args.proyecto)
+    p.setdefault("_base", str(Path(args.proyecto).resolve().parent))
+    if args.salida and (Path(args.salida).is_dir() or args.salida.endswith("/")):
+        generar_carpeta(p, args.salida)
+    elif args.salida:
+        Path(args.salida).write_text(generar(p), encoding="utf-8")
     else:
-        print(texto)
+        print(generar(p))
 
 
 if __name__ == "__main__":
