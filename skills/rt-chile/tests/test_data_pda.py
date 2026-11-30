@@ -101,3 +101,76 @@ def test_los_11_planes_registran_la_ventilacion_del_plan():
     planes = {r["plan_id"] for r in rows("pda_planes.csv") if r["exige_envolvente"] == "si"}
     con_ventilacion = {r["plan_id"] for r in rows("pda.csv") if "higrostato" in r["nota"].lower()}
     assert planes <= con_ventilacion, planes - con_ventilacion
+
+
+O = "plan_id,decreto,articulo,materia,aplica_a,exigencia,fuente".split(",")
+
+
+def _verified():
+    m = yaml.safe_load((ROOT / "sources" / "manifest.yaml").read_text(encoding="utf-8"))["sources"]
+    return {s["id"] for s in m if s.get("status") == "verified"}
+
+
+def _conteo_doc(texto, patron):
+    import re
+    m = re.search(patron, texto)
+    assert m, patron
+    return int(m.group(1))
+
+
+def test_conteo_de_actos_minvu_calza_con_la_documentacion():
+    n = len(rows("pda_minvu_actos.csv"))
+    readme = (DATA / "README.md").read_text(encoding="utf-8")
+    ref = (ROOT / "skills" / "rt-chile" / "references" / "pda-ppa.md").read_text(encoding="utf-8")
+    assert _conteo_doc(readme, r"\| `pda_minvu_actos\.csv` \| (\d+) valores") == n
+    assert _conteo_doc(ref, r"`data/pda_minvu_actos\.csv`, (\d+) valores") == n
+
+
+def test_otras_exigencias_esquema_plan_y_fuente():
+    with (DATA / "pda_otras_exigencias.csv").open(encoding="utf-8") as f:
+        assert next(csv.reader(f)) == O
+    rs = rows("pda_otras_exigencias.csv")
+    assert rs
+    planes = {r["plan_id"] for r in rows("pda_planes.csv")}
+    verificadas = _verified()
+    for r in rs:
+        assert r["plan_id"] in planes, r
+        assert r["fuente"] in verificadas, r
+        assert r["articulo"].startswith("Art.") and r["exigencia"].strip()
+        assert r["aplica_a"] in ("vivienda_nueva", "vivienda_existente", "ambos")
+
+
+def test_temuco_art15_sin_lena_en_vivienda_nueva():
+    t = [r for r in rows("pda_otras_exigencias.csv") if r["plan_id"] == "pda-temuco-ds8-2025" and r["articulo"] == "Art. 15"]
+    assert len(t) == 1
+    r = t[0]
+    assert (r["materia"], r["aplica_a"], r["fuente"]) == ("calefaccion", "vivienda_nueva", "pda-temuco-ds8-2025")
+    assert "leña" in r["exigencia"]
+
+
+def test_otras_exigencias_en_pda_py():
+    p = _pda()
+    assert [r["articulo"] for r in p.otras_exigencias("pda-temuco-ds8-2025")] == ["Art. 15"]
+    assert p.otras_exigencias("pda-talca-ds49-2016") == []
+
+
+def test_pda_py_imprime_bloque_y_json():
+    import json
+    import subprocess
+    import sys
+    script = ROOT / "skills" / "rt-chile" / "scripts" / "pda.py"
+    out = subprocess.run([sys.executable, str(script), "Temuco"], capture_output=True, text=True, check=True).stdout
+    assert "**Otras exigencias del plan:**" in out
+    assert any("Art. 15 (DS 8/2023 MMA):" in l and "leña" in l for l in out.splitlines())
+    js = subprocess.run([sys.executable, str(script), "pda-temuco-ds8-2025", "--json"], capture_output=True, text=True, check=True).stdout
+    assert json.loads(js)["otras_exigencias"][0]["articulo"] == "Art. 15"
+
+
+def test_falla_si_plan_o_fuente_no_valen():
+    """La validación rechaza un plan_id inexistente y una fuente no verified (prueba negativa del test de esquema)."""
+    planes = {r["plan_id"] for r in rows("pda_planes.csv")}
+    verificadas = _verified()
+    malas = [{"plan_id": "pda-inexistente", "fuente": "pda-temuco-ds8-2025"},
+             {"plan_id": "pda-temuco-ds8-2025", "fuente": "pda-maule-anteproyecto-8086"}]
+    for r in malas:
+        assert not (r["plan_id"] in planes and r["fuente"] in verificadas), r

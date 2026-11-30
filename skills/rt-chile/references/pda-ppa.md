@@ -60,7 +60,7 @@ definir MINVU" (Talca, Valdivia, Osorno) la celda del decreto no está pendiente
 máximo; la exigencia opera como % de ventana según el U**, en los actos de §3b. Los R100, la estanqueidad o permeabilidad, las tablas de % y
 las etapas anteriores están completas en `data/pda.csv`.
 
-## 3b. Actos MINVU que completan los planes (`data/pda_minvu_actos.csv`, 356 valores)
+## 3b. Actos MINVU que completan los planes (`data/pda_minvu_actos.csv`, 454 valores)
 
 Los decretos dejaron ítems "por definir MINVU". MINVU los fijó con estos actos (verificados con sha256, transcritos
 de imagen y con OCR; registro en `docs/pda-verificacion/minvu-actos-pda.md`):

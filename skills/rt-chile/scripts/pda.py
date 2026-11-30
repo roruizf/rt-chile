@@ -42,6 +42,13 @@ def exigencias(plan_id: str) -> dict:
     return {"plan_id": plan_id, "decreto": dec, "actos_minvu": act}
 
 
+def otras_exigencias(plan_id: str) -> list[dict]:
+    """Exigencias del plan que no son de envolvente (p.ej. calefacción sin leña). Sin el CSV, lista vacía."""
+    if not (DATA / "pda_otras_exigencias.csv").exists():
+        return []
+    return [r for r in _rows("pda_otras_exigencias.csv") if r["plan_id"] == plan_id]
+
+
 COMPARABLES = [
     # (elemento, parámetro, patrón en los datos del plan, archivo DS 15, columna, tabla DS 15, el menor es más estricto)
     ("techumbre", "U", r"^(techo|techumbre)$", "ds15_t01_u_rt_residencial.csv", "techumbre_u", "Tabla 1", True),
@@ -163,11 +170,17 @@ if __name__ == "__main__":
         sys.exit(0)
     for p in planes:
         ex = exigencias(p["plan_id"])
+        otras = otras_exigencias(p["plan_id"])
         if a.json:
-            print(json.dumps({"plan": p, **ex}, ensure_ascii=False, indent=2))
+            print(json.dumps({"plan": p, **ex, "otras_exigencias": otras}, ensure_ascii=False, indent=2))
             continue
         print(f"# {p['nombre']} — {p['decreto']}\nCobertura: {p['cobertura']} · Exige envolvente: {p['exige_envolvente']}"
               + (f" · Nota: {p['nota']}" if p["nota"] else ""))
+        if otras:
+            print("\n**Otras exigencias del plan:**")
+            for r in otras:
+                print(f"- {r['articulo']} ({r['decreto']}): {r['exigencia']}")
+            print()
         print("Prevalece sobre el 4.1.10 solo en viviendas (inc. 2°). Lo no regulado por el plan: Art. 4.1.10 (criterio declarado).\n")
         ventilacion = [r for r in ex["decreto"] if r["aplica_a"] in ("vivienda_nueva", "ambos") and "higrostato" in r["nota"].lower()]
         if ventilacion:

@@ -26,5 +26,6 @@ Valores numéricos con punto decimal. IDs de fuente en `sources/manifest.yaml`.
 | `pda.csv` | 650 valores de las tablas térmicas de vivienda de 11 PDA/PPA (con artículo, tabla y etapa) | 11 decretos MMA (IDs `pda-*`/`ppa-*`) | Transcripción por plan + OCR independiente por tabla; registros en `docs/pda-verificacion/` |
 | `pda_planes.csv` | Comuna → plan, cobertura total/parcial, exige envolvente (sí/no) | Art. 1 de cada decreto | Lectura del texto; nombres alineados con `zonas_comunas.csv` |
 | `pda_minvu_actos.csv` | 454 valores de actos MINVU que completan los PDA (Ord. 1773/2017, Ord. 209/2018, Res. Ex. 9868/2018 Temuco, Res. Ex. 1729/2019 Valdivia, Res. Ex. 9869/2018 Osorno, Ord. 840/2019) | `minvu-ord1773-2017`, `minvu-ord209-2018`, `minvu-res-ex-9869-2018`, `minvu-ord840-2019` | Transcripción de imagen + OCR; registro en `docs/pda-verificacion/minvu-actos-pda*.` |
+| `pda_otras_exigencias.csv` | Exigencias de los planes que no son de envolvente (p.ej. Temuco Art. 15: vivienda nueva sin calefacción a leña), en palabras propias | `pda-temuco-ds8-2025` (DS 8/2023 MMA, Art. 15, D.O. 07-03-2025 p. 15) | Lectura del texto del decreto; solo artículos confirmados en el PDF |
 
 Celdas vacías = "sin exigencia" ("---" o "-" en la tabla original). "na" en la Tabla 5 = sin valor para esa combinación.
