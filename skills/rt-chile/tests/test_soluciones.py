@@ -58,7 +58,7 @@ def test_ventanas_sur_smv_y_sin_u_que_lo_admita():
     alts = s.alternativas_ventanas(SUR, "G")
     smv = alts[0]
     assert smv["recalculo"]["sup_ventanas_m2"] == pytest.approx(7.4632, abs=1e-4) and smv["cumple"] is True
-    assert "no existe U de ventana que admita 35.01 %" in alts[1]["descripcion"] and alts[1]["cumple"] is False
+    assert "no existe U de ventana que admita 35,01 %" in alts[1]["descripcion"] and alts[1]["cumple"] is False
     upvm = alts[2]
     assert upvm["cumple"] is None and "u_muro" in upvm["faltante"]
 
@@ -106,3 +106,54 @@ def test_plan_temuco_usa_u_del_plan():
 def test_accion_desconocida():
     with pytest.raises(ValueError):
         s.ejecutar({"accion": "otra"})
+
+
+PISO = {"elemento": "piso_ventilado", "secciones": [{"fraccion": 1, "capas": [{"nombre": "terciado", "e_m": 0.018, "lambda": 0.13}]}]}
+
+
+def test_sin_aislante_no_engrosa_y_propone_capa_nueva_parametrica():
+    # Rt = 0,17 + 0,04 + 0,018/0,13 = 0,348462; R que falta = 1/0,39 − Rt = 2,215641; R100 G piso 256 → R 2,56
+    am = s.aislante_minimo(PISO, "G")
+    assert am["modo"] == "agregar" and am["capa"] == "aislante nuevo (a agregar)"
+    assert am["R_falta_u_m2k_w"] == pytest.approx(2.2156, abs=1e-4) and am["R_r100_m2k_w"] == 2.56
+    assert am["espesor_recomendado_m"] is None and "λ del aislante a agregar" in am["faltantes"]
+    assert [f["lambda"] for f in am["tabla_parametrica"]] == [0.035, 0.040, 0.045]
+    f40 = am["tabla_parametrica"][1]
+    assert f40["espesor_min_u_m"] == pytest.approx(0.0887, abs=1e-4) and f40["espesor_min_r100_m"] == pytest.approx(0.1024, abs=1e-4)
+    alts = s.alternativas_opaco(PISO, "G")
+    assert 2 <= len(alts) <= 3
+    textos = " ".join(a["descripcion"] for a in alts)
+    assert "terciado" not in textos and "0,34" not in textos  # ya no propone terciado de 0,34 m
+    assert "supuesto: λ ilustrativas, reemplazar por la ficha del aislante" in alts[0]["descripcion"]
+    assert alts[0]["cumple"] is None and alts[0]["faltante"] == "λ del aislante a agregar"
+
+
+def test_sin_aislante_con_lambda_del_usuario():
+    am = s.aislante_minimo(dict(PISO, lambda_aislante=0.04), "G")
+    assert am["tabla_parametrica"] is None and am["faltantes"] == []
+    assert am["espesor_min_u_m"] == pytest.approx(0.0887, abs=1e-4) and am["espesor_recomendado_m"] == 0.11
+    alts = s.alternativas_opaco(dict(PISO, lambda_aislante=0.04), "G")
+    assert alts[0]["cumple"] is True and alts[0]["recalculo"]["U"] <= 0.39 and "0,11 m" in alts[0]["descripcion"]
+    assert alts[1]["recalculo"]["R100"] >= 256 and alts[1]["cumple"] is True
+
+
+def test_coma_decimal_en_textos_y_numeros_en_json():
+    textos = []
+    for alts in (s.alternativas_opaco(MURO, "G"), s.alternativas_ventanas(SUR, "G"),
+                 s.alternativas_sobrecimiento({"zona": "G", "aislante": {"e_m": 0.03, "lambda": 0.038}}),
+                 s.alternativas_puerta({"elemento": "puerta", "secciones": [{"fraccion": 1, "capas": [{"nombre": "pino", "e_m": 0.045, "lambda": 0.14}]}]}, "G")):
+        for a in alts:
+            textos += [a["descripcion"], a.get("faltante") or ""]
+            for v in (a["recalculo"] or {}).values():
+                assert not isinstance(v, str) or not v.replace(".", "").isdigit()  # los números siguen siendo números
+    import re
+    assert not [t for t in textos if re.search(r"\d\.\d", t)], textos
+    assert "Reducir las ventanas Sur a la SMV: 7,4632 m² (19 % de 39,28 m²)" in textos
+    assert isinstance(s.alternativas_opaco(MURO, "G")[0]["recalculo"]["espesor_m"], float)
+
+
+def test_tabla_parametrica_redondea_hacia_arriba():
+    alts = s.alternativas_opaco(PISO, "G")
+    # R100 256 → λ 0,04 · 2,56 = 0,1024 m → se muestra 0,11 m (nunca 0,10, que quedaría bajo el mínimo)
+    assert "λ 0,04 → 0,11 m" in alts[1]["descripcion"] and "λ 0,04 → 0,10 m" not in alts[1]["descripcion"]
+    assert "redondeados hacia arriba" in alts[0]["descripcion"]

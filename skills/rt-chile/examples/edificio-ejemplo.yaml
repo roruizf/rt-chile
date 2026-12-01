@@ -1,0 +1,69 @@
+# Edificio de departamentos FICTICIO en Temuco, para probar A.5 por unidad habitacional en régimen de plan
+# (PDA Temuco y Padre Las Casas). Las λ, μ y superficies son valores de ejemplo, no de un proyecto real.
+# Uso: python scripts/informe.py examples/edificio-ejemplo.yaml --salida informe-edificio/
+nombre: "Edificio de ejemplo (ficticio)"
+uso: residencial
+comuna: "Temuco"
+direccion: "Dirección ficticia, Temuco"
+propietario: "Inmobiliaria ficticia"
+arquitecto: "Arquitecto ficticio"
+autor_informe: "Profesional competente ficticio"
+proposito: permiso
+lote_viviendas: 3
+edificacion: {descripcion: "Edificio de 2 pisos con 3 departamentos, pasillo y escalera comunes cerrados", superficie_util_m2: 210, pisos: 2, viviendas: 3}
+recintos:
+  - {nombre: "Departamento 101", tipo: vivienda, dentro_envolvente: true, uh: UH-101}
+  - {nombre: "Departamento 102", tipo: vivienda, dentro_envolvente: true, uh: UH-102}
+  - {nombre: "Departamento 201", tipo: vivienda, dentro_envolvente: true, uh: UH-201}
+  - {nombre: "Pasillo común", tipo: comun, dentro_envolvente: true, motivo: "circulación cerrada incluida en la envolvente"}
+  - {nombre: "Escalera común", tipo: comun, dentro_envolvente: true, motivo: "circulación cerrada incluida en la envolvente"}
+  - {nombre: "Bodega", tipo: bodega, dentro_envolvente: true, motivo: "recinto cerrado bajo la escalera"}
+  - {nombre: "Estacionamiento", tipo: estacionamiento, dentro_envolvente: false, motivo: "cubierto y abierto (recinto abierto)"}
+elementos:
+  - id: muro
+    nombre: "Muro perimetral"
+    elemento: muro
+    capas:   # de interior a exterior; valores de ejemplo
+      - {nombre: "Yeso-cartón 15 mm", e_m: 0.015, lambda: 0.25, mu: 8, fuente: "valor de ejemplo", fuente_mu: "valor de ejemplo"}
+      - {nombre: "Lana mineral 100 mm", e_m: 0.100, lambda: 0.040, mu: 1, aislante: true, fuente: "valor de ejemplo", fuente_mu: "valor de ejemplo"}
+      - {nombre: "Hormigón armado 150 mm", e_m: 0.150, lambda: 1.63, mu: 130, fuente: "valor de ejemplo", fuente_mu: "valor de ejemplo"}
+  - id: techumbre
+    nombre: "Techumbre"
+    elemento: techumbre
+    capas:
+      - {nombre: "Yeso-cartón 15 mm", e_m: 0.015, lambda: 0.25, mu: 8, fuente: "valor de ejemplo", fuente_mu: "valor de ejemplo"}
+      - {nombre: "Lana mineral 200 mm", e_m: 0.200, lambda: 0.040, mu: 1, aislante: true, fuente: "valor de ejemplo", fuente_mu: "valor de ejemplo"}
+  - id: piso
+    nombre: "Piso ventilado sobre estacionamiento"
+    elemento: piso_ventilado
+    capas:
+      - {nombre: "Losa de hormigón 150 mm", e_m: 0.150, lambda: 1.63, mu: 130, fuente: "valor de ejemplo", fuente_mu: "valor de ejemplo"}
+      - {nombre: "EPS 120 mm", e_m: 0.120, lambda: 0.038, mu: 40, aislante: true, fuente: "valor de ejemplo", fuente_mu: "valor de ejemplo"}
+  - id: puerta
+    nombre: "Puerta de acceso al edificio"
+    elemento: puerta
+    u_declarado: 1.6
+    acreditacion: "ensayo de ejemplo; indicar el informe real"
+  - id: sobrecimiento
+    nombre: "Sobrecimiento"
+    elemento: sobrecimiento
+    existe: true
+    aislante: {nombre: "EPS 40 mm", e_m: 0.040, lambda: 0.038, fuente: "valor de ejemplo"}
+unidades:
+  - id: UH-101
+    exposicion_muros_pct: 100
+    orientaciones:
+      - {orientacion: Norte, sup_paramentos_m2: 22.0, sup_ventanas_m2: 6.0, u_ventana: 2.8}
+      - {orientacion: Sur, sup_paramentos_m2: 20.0, sup_ventanas_m2: 6.0, u_ventana: 2.8}   # 30 % > 28 % del plan
+      - {orientacion: Oriente, sup_paramentos_m2: 15.0, sup_ventanas_m2: 2.0, u_ventana: 2.8}
+  - id: UH-102
+    exposicion_muros_pct: 100
+    orientaciones:
+      - {orientacion: Norte, sup_paramentos_m2: 22.0, sup_ventanas_m2: 6.0, u_ventana: 2.8}
+      - {orientacion: Sur, sup_paramentos_m2: 20.0, sup_ventanas_m2: 4.0, u_ventana: 2.8}
+      - {orientacion: Poniente, sup_paramentos_m2: 15.0, sup_ventanas_m2: 2.0, u_ventana: 2.8}
+  - id: UH-201
+    exposicion_muros_pct: 100
+    orientaciones:
+      - {orientacion: Norte, sup_paramentos_m2: 44.0, sup_ventanas_m2: 10.0, u_ventana: 2.8}
+      - {orientacion: Sur, sup_paramentos_m2: 40.0, sup_ventanas_m2: 8.0, u_ventana: 2.8}

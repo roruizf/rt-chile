@@ -1,0 +1,71 @@
+# Casa Los Coihues (Dalcahue): caso público de prueba de rt-chile. Vivienda unifamiliar permanente, obra nueva.
+# La portada es ficticia. Supuestos declarados:
+#   - λ de cada capa: supuesto declarado (la cotización no informa λ). Las capas van SIN `fuente` a propósito, para
+#     que el informe las liste como supuestos en la sección 9; reemplazar por la ficha técnica, la NCh 853 (visor
+#     oficial) o un ensayo.
+#   - μ: de la hoja Materiales de la planilla MINVU «Análisis higrotérmico» v2026.07.13 (fila citada en fuente_mu).
+#   - U de ventanas 2,8 W/m²K: supuesto declarado (sin ficha de la ventana).
+# Uso: python scripts/informe.py examples/los-coihues.yaml --salida informe-los-coihues/
+nombre: "Casa Los Coihues"
+uso: residencial
+comuna: "Dalcahue"
+direccion: "Sector rural, Dalcahue (dirección ficticia)"
+propietario: "Propietario ficticio"
+arquitecto: "Arquitecto ficticio"
+autor_informe: "Profesional competente ficticio"
+proposito: permiso
+edificacion:
+  descripcion: "Vivienda unifamiliar permanente de un piso, estructura de madera, sobre pilotes (obra nueva)"
+  superficie_util_m2: 101.2
+  pisos: 1
+  viviendas: 1
+recintos:
+  - {nombre: "Living-comedor-cocina", tipo: vivienda, dentro_envolvente: true, uh: UH-1}
+  - {nombre: "Dormitorio 1", tipo: vivienda, dentro_envolvente: true, uh: UH-1}
+  - {nombre: "Dormitorio 2", tipo: vivienda, dentro_envolvente: true, uh: UH-1}
+  - {nombre: "Dormitorio 3", tipo: vivienda, dentro_envolvente: true, uh: UH-1}
+  - {nombre: "Dormitorio 4", tipo: vivienda, dentro_envolvente: true, uh: UH-1}
+  - {nombre: "Baño 1", tipo: vivienda, dentro_envolvente: true, uh: UH-1}
+  - {nombre: "Baño 2", tipo: vivienda, dentro_envolvente: true, uh: UH-1}
+  - {nombre: "Logia", tipo: vivienda, dentro_envolvente: true, motivo: "recinto cerrado de la vivienda (lavadero)", uh: UH-1}
+  - {nombre: "Pasillo", tipo: vivienda, dentro_envolvente: true, uh: UH-1}
+  - {nombre: "Walk-in closet", tipo: vivienda, dentro_envolvente: true, uh: UH-1}
+  - {nombre: "Entretecho", tipo: no_habitable, dentro_envolvente: false, motivo: "ventilado; la aislación va sobre el cielo"}
+  - {nombre: "Espacio bajo el piso", tipo: no_habitable, dentro_envolvente: false, motivo: "casa sobre pilotes, abierto al exterior"}
+elementos:
+  - id: muro
+    nombre: "Muro perimetral"
+    elemento: muro
+    capas:   # de interior a exterior
+      - {nombre: "OSB 11,1 mm", e_m: 0.0111, lambda: 0.10, mu: 371, fuente_mu: "planilla MINVU v2026.07.13, Materiales fila 76 (OSB ρ 650)"}
+      - {nombre: "EPS 78 mm", e_m: 0.078, lambda: 0.0413, mu: 35, aislante: true, fuente_mu: "planilla MINVU v2026.07.13, Materiales fila 48 (EPS ρ 15)"}
+      - {nombre: "OSB 11,1 mm", e_m: 0.0111, lambda: 0.10, mu: 371, fuente_mu: "planilla MINVU v2026.07.13, Materiales fila 76 (OSB ρ 650)"}
+  - id: techumbre
+    nombre: "Techumbre"
+    elemento: techumbre
+    capas:
+      - {nombre: "Yeso-cartón 10 mm", e_m: 0.010, lambda: 0.25, mu: 20, fuente_mu: "planilla MINVU v2026.07.13, Materiales fila 106 (Yeso Cartón ST)"}
+      - {nombre: "Fibra de poliéster 100 mm", e_m: 0.100, lambda: 0.040, mu: 2, aislante: true, fuente_mu: "planilla MINVU v2026.07.13, Materiales fila 55 (fibra de poliéster)"}
+  - id: piso
+    nombre: "Piso ventilado"
+    elemento: piso_ventilado
+    capas:
+      - {nombre: "Terciado 18 mm", e_m: 0.018, lambda: 0.13, mu: 200, fuente_mu: "planilla MINVU v2026.07.13, Materiales fila 257 (contrachapada ρ 500, μ seco)"}
+  - id: puertas
+    nombre: "Puertas exteriores (2)"
+    elemento: puerta
+    capas:
+      - {nombre: "Pino oregón 45 mm", e_m: 0.045, lambda: 0.14}
+  - id: sobrecimiento
+    nombre: "Sobrecimiento"
+    elemento: sobrecimiento
+    existe: false
+    motivo: "casa sobre pilotes"
+unidades:
+  - id: UH-1
+    exposicion_muros_pct: 100
+    orientaciones:   # U 2,8: supuesto declarado
+      - {orientacion: Norte, sup_paramentos_m2: 39.28, sup_ventanas_m2: 4.75, u_ventana: 2.8}
+      - {orientacion: Oriente, sup_paramentos_m2: 24.60, sup_ventanas_m2: 2.25, u_ventana: 2.8}
+      - {orientacion: Sur, sup_paramentos_m2: 39.28, sup_ventanas_m2: 13.75, u_ventana: 2.8}
+      - {orientacion: Poniente, sup_paramentos_m2: 24.60, sup_ventanas_m2: 2.25, u_ventana: 2.8}
