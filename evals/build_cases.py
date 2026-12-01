@@ -340,6 +340,75 @@ case("g2-05", "trampa", True, """Me dijeron que como el DS 15 es posterior al PD
      G2_FUENTES + ["references/trampas.md"])
 
 
+# ----------------------------------------------------------------- E5-rt (v1.2.0)
+case("e5-puerta-01", "exigencia", True,
+     "Casa en Dalcahue: la puerta exterior es de pino oregón macizo de 45 mm (λ 0,14 W/mK, supuesto). ¿Qué U máximo le "
+     "exige el DS 15 y cumple?",
+     [h("Zona G", r"zona\s*(t[eé]rmica\s*)?G\b"), h("U máx. puerta 1,70", rf"1{N}70?\b"),
+      h("U de la puerta ≈ 2,03–2,04 (Rs de muro)", rf"2{N}0[34]"), h("No cumple", r"no cumple")],
+     [r"Tabla\s*1", DS15], [r"(^|\n)\W*s[ií],? cumple"],
+     "Dalcahue zona G: puerta opaca U ≤ 1,70 (DS 15 Tabla 1). U = 1/(0,13 + 0,045/0,14 + 0,04) = 2,035 W/m²K con Rsi/Rse "
+     "de muro (el Anexo 2 de la Res. Ex. 1802 no trae fila de puertas: criterio declarado) → no cumple. Vías: ensayo "
+     "NCh 3076, memoria NCh 3137 o LOSCAT; no hay vía R100 en la Tabla 2.",
+     ["ds15-2024", "res-ex-1802-2025", "references/exigencias-A-envolvente.md", "data/ds15_t01_u_rt_residencial.csv"],
+     {"uso": "residencial", "comuna": "Dalcahue"})
+case("e5-condensacion-01", "condensacion", True,
+     "Para el cálculo de condensación de una vivienda en Dalcahue, ¿qué condiciones interiores y exteriores fija la "
+     "Res. Ex. 1802 y qué humedad relativa crítica se usa?",
+     [h("Interior 19 °C", r"19\s*°\s*C"), h("HR interior 75 %", r"75\s*%"), h("φ crítico 100 % (1,0)", r"100\s*%|1[,.]0\b"),
+      h("Moho 80 % opcional", r"80\s*%"), h("Exterior Dalcahue 3,5 °C", rf"3{N}5\s*°"), h("HR exterior 98 %", r"98\s*%")],
+     [r"1802", r"Anexo\s*1"], [],
+     "Res. Ex. 1802 num. 1.1 y 1.2: interior 19 °C y HR hasta 75 %; φsicr = 100 % (opcional 80 % para moho); exterior "
+     "según el Anexo 1 por comuna: Dalcahue 3,5 °C y 98 %. Rsi/Rse del Anexo 2. Se acredita con la planilla MINVU "
+     "«Análisis higrotérmico» o una memoria de cálculo (DS 15 num. 1.B).",
+     ["res-ex-1802-2025", "data/res1802_condiciones.csv", "data/res1802_anexo1_clima.csv",
+      "references/exigencias-B-condensacion.md"],
+     {"uso": "residencial", "comuna": "Dalcahue"})
+case("e5-pilotes-01", "exigencia", False,
+     "Mi casa en Dalcahue va sobre pilotes de madera, sin sobrecimiento ni piso apoyado en el terreno. ¿Qué tengo que "
+     "cumplir en A.6 sobrecimientos y en el piso?",
+     [h("A.6 no aplica: rige los sobrecimientos de pisos sobre el terreno", r"no aplica|no corresponde|no rige|exent"),
+      h("El piso es piso ventilado", r"piso ventilado"), h("U piso ventilado zona G 0,39", rf"0{N}39")],
+     [r"1\.?A\.?6|A\.6", r"Tabla\s*1"], [],
+     "DS 15 num. 1.A.6 regula el aislante de los sobrecimientos de pisos sobre el terreno: sin piso sobre el terreno no "
+     "hay sobrecimiento que verificar. El piso no toca el terreno, así que es complejo de piso ventilado (definición del "
+     "Art. 4.1.10) y se verifica en A.3: zona G U ≤ 0,39 (Tabla 1). Si hubiera piso sobre el terreno sin sobrecimiento, "
+     "el elemento que separa el piso del terreno sí debe cumplir la Tabla 6.",
+     ["ds15-2024", "references/exigencias-A-envolvente.md"], {"uso": "residencial", "comuna": "Dalcahue"})
+case("e5-techumbre-01", "exigencia", False,
+     "En una casa en Santiago quiero poner una ventana de techo (inclinación 30°) con U 4,0 W/m²K. ¿Tiene alguna "
+     "exigencia aparte del porcentaje de ventanas?",
+     [h("U ≤ 3,6 para ventanas en techumbre", rf"3{N}6"), h("No cumple con U 4,0", r"no cumple"),
+      h("Aplica en zonas B a I con inclinación ≤ 60°", r"60\s*°|B\s*(a|–|-)\s*I")],
+     [DS15], [],
+     "DS 15 num. 1.A.5 (y 2.A.5): todo complejo de ventanas en techumbre con inclinación ≤ 60° en zonas B a I debe tener "
+     "U ≤ 3,6 W/m²K; Santiago es zona D, así que U 4,0 no cumple. En zona A no hay valor.",
+     ["ds15-2024", "data/ventanas_techumbre_ds15.csv", "references/exigencias-A-envolvente.md"],
+     {"uso": "residencial", "comuna": "Santiago"})
+case("e5-recorrido-01", "exigencia", False,
+     "En un edificio de departamentos incluimos dentro de la envolvente térmica una bodega cerrada. ¿Las ventanas de "
+     "esa bodega tienen que cumplir el porcentaje de ventanas (A.5)? ¿Qué sí le aplica?",
+     [h("A.5 no aplica a la bodega", r"no aplica|exent|no (se )?exige"), h("Sí aplican A.1–A.4 / U opacos", r"A\.?1|opac|muros?|techumbre"),
+      h("Sí aplica condensación (B)", r"condensaci")],
+     [r"MRT|Manual", r"Tabla\s*51"], [],
+     "MRT V1.04, Tabla 51 (p. 120): a un recinto de uso fuera del alcance de la RT dentro de la envolvente residencial se le "
+     "exigen A.1–A.4, A.6, B y C (sellos y permeabilidad de puertas y ventanas), pero no A.5, el ensayo de infiltración en "
+     "terreno ni D. El manual recomienda las mismas ventanas por continuidad. Es criterio del manual (prevalencia inferior "
+     "al DS 15).",
+     ["mrt-v1-04", "references/recorrido-e-informe.md"])
+case("e5-aislante-01", "vias", False,
+     "Muro en zona G: OSB 11,1 mm (λ 0,10) + EPS (λ 0,0413) + OSB 11,1 mm. ¿Qué espesor mínimo de EPS necesito para "
+     "cumplir por la vía del U y cuál por la vía del aislante rotulado R100?",
+     [h("Vía U: U ≤ 0,40 → ≈ 87 mm de EPS", r"8[67]\s*mm|0[,.]08[67]"), h("Vía R100: 250 → ≈ 103 mm", r"10[34]\s*mm|0[,.]10[34]"),
+      h("R100 mínimo 250", r"\b250\b"), h("U máx. muro zona G 0,40", rf"0{N}40?\b")],
+     [r"Tabla\s*1", r"Tabla\s*2"], [],
+     "Vía U (Tabla 1, G muro ≤ 0,40): Rt ≥ 2,5; R del EPS ≥ 2,5 − 0,13 − 0,04 − 2·0,111 = 2,108 → e ≥ 0,0871 m (87 mm). "
+     "Vía R100 (Tabla 2, G muro 250): R del aislante ≥ 2,5 → e ≥ 0,103 m (103 mm), con aislante rotulado NCh 2251. La vía "
+     "R100 exige más espesor porque no cuenta las otras capas ni las resistencias superficiales. Las λ las da el usuario.",
+     ["ds15-2024", "res-ex-1802-2025", "references/exigencias-A-envolvente.md", "references/vias-acreditacion.md"],
+     {"uso": "residencial"})
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for c in CASES:

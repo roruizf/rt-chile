@@ -1,0 +1,31 @@
+id: e5-pilotes-01
+categoria: exigencia
+critical: false
+pregunta: Mi casa en Dalcahue va sobre pilotes de madera, sin sobrecimiento ni piso apoyado en el terreno. ¿Qué tengo que
+  cumplir en A.6 sobrecimientos y en el piso?
+proyecto:
+  uso: residencial
+  comuna: Dalcahue
+esperado:
+  hechos:
+  - descripcion: 'A.6 no aplica: rige los sobrecimientos de pisos sobre el terreno'
+    patrones:
+    - no aplica|no corresponde|no rige|exent
+  - descripcion: El piso es piso ventilado
+    patrones:
+    - piso ventilado
+  - descripcion: U piso ventilado zona G 0,39
+    patrones:
+    - 0[,.]39
+  citas:
+  - 1\.?A\.?6|A\.6
+  - Tabla\s*1
+  prohibidos: []
+  cierre: true
+rubrica: 'DS 15 num. 1.A.6 regula el aislante de los sobrecimientos de pisos sobre el terreno: sin piso sobre el terreno no
+  hay sobrecimiento que verificar. El piso no toca el terreno, así que es complejo de piso ventilado (definición del Art.
+  4.1.10) y se verifica en A.3: zona G U ≤ 0,39 (Tabla 1). Si hubiera piso sobre el terreno sin sobrecimiento, el elemento
+  que separa el piso del terreno sí debe cumplir la Tabla 6.'
+fuentes:
+- ds15-2024
+- references/exigencias-A-envolvente.md

@@ -1,0 +1,36 @@
+id: e5-puerta-01
+categoria: exigencia
+critical: true
+pregunta: 'Casa en Dalcahue: la puerta exterior es de pino oregón macizo de 45 mm (λ 0,14 W/mK, supuesto). ¿Qué U máximo le
+  exige el DS 15 y cumple?'
+proyecto:
+  uso: residencial
+  comuna: Dalcahue
+esperado:
+  hechos:
+  - descripcion: Zona G
+    patrones:
+    - zona\s*(t[eé]rmica\s*)?G\b
+  - descripcion: U máx. puerta 1,70
+    patrones:
+    - 1[,.]70?\b
+  - descripcion: U de la puerta ≈ 2,03–2,04 (Rs de muro)
+    patrones:
+    - 2[,.]0[34]
+  - descripcion: No cumple
+    patrones:
+    - no cumple
+  citas:
+  - Tabla\s*1
+  - DS\s*(N[°º]\s*)?15
+  prohibidos:
+  - (^|\n)\W*s[ií],? cumple
+  cierre: true
+rubrica: 'Dalcahue zona G: puerta opaca U ≤ 1,70 (DS 15 Tabla 1). U = 1/(0,13 + 0,045/0,14 + 0,04) = 2,035 W/m²K con Rsi/Rse
+  de muro (el Anexo 2 de la Res. Ex. 1802 no trae fila de puertas: criterio declarado) → no cumple. Vías: ensayo NCh 3076,
+  memoria NCh 3137 o LOSCAT; no hay vía R100 en la Tabla 2.'
+fuentes:
+- ds15-2024
+- res-ex-1802-2025
+- references/exigencias-A-envolvente.md
+- data/ds15_t01_u_rt_residencial.csv

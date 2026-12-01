@@ -14,8 +14,17 @@ Le preguntas por un proyecto y responde qué exigencias aplican, de dónde sale 
 - **PDA/PPA:** 11 planes con capítulo térmico y los actos MINVU que los completan. En vivienda, manda el plan en lo que regula, con nota del valor del 4.1.10.
 - **Vías de acreditación:** LOSCAT con vigencia por fecha, ensayo DS 10, memoria de cálculo, R100 y vía por demanda (umbral aún pendiente).
 - **Expediente:** qué va en el permiso y qué en la recepción, y quién elabora y firma cada documento.
-- **Cálculos de apoyo:** U de un complejo multicapa, % de ventanas o Upvm y checklist del proyecto.
-- **Borrador de informe por proyecto:** reúne todo lo anterior en un documento editable.
+- **Cálculos de apoyo (v1.2.0):**
+  - U de techumbre, muros, piso ventilado y **puertas**, con la resistencia de cada capa y la vía R100.
+  - Ventanas **por unidad habitacional**: tabla del plan de descontaminación si la fija, si no OGT, Tabla 3 o Upvm, y
+    ventanas en techumbre.
+  - Sobrecimiento (A.6), incluida la casa sobre pilotes.
+  - Condensación superficial e intersticial con `condensacion.py` (Res. Ex. 1802), comparada contra la planilla MINVU
+    «Análisis higrotérmico».
+  - Aislante mínimo y 2–3 soluciones recalculadas para lo que no cumple (`soluciones.py`), y esquemas SVG de capas y de
+    Glaser.
+- **Informe por proyecto:** en el orden del formato que propone el Manual de Reglamentación Térmica (MRT V1.04), con
+  el detalle de cada cálculo, el origen de cada dato, supuestos y faltantes, y soluciones. Es un borrador editable.
 
 Cada cifra viene de una tabla transcrita de la fuente oficial y verificada. Cuando la norma no fija algo, responde **"pendiente"** en vez de inventar.
 
@@ -47,21 +56,25 @@ Pregunta en lenguaje natural e incluye lo que tengas: uso, comuna, altitud, fech
 
 ### Informe de un proyecto
 
-Pídeselo al agente o genéralo tú con los datos del proyecto en un archivo YAML ([formato](skills/rt-chile/examples/proyecto-ejemplo.yaml)). Para leer YAML, `informe.py` necesita `pyyaml`; el resto de los scripts usa solo la biblioteca estándar de Python 3.8 o superior:
+Pídeselo al agente o genéralo tú con los datos del proyecto en un archivo YAML ([formato](skills/rt-chile/examples/proyecto-ejemplo.yaml); ejemplos completos: [Casa Los Coihues](skills/rt-chile/examples/los-coihues.yaml) y un [edificio con varias unidades](skills/rt-chile/examples/edificio-ejemplo.yaml)). Para leer YAML, `informe.py` necesita `pyyaml`; el resto de los scripts usa solo la biblioteca estándar de Python 3.8 o superior:
 
 ```bash
 pip install -r requirements.txt   # instala pyyaml
-python skills/rt-chile/scripts/informe.py skills/rt-chile/examples/proyecto-ejemplo.yaml --salida informe.md
+python skills/rt-chile/scripts/informe.py skills/rt-chile/examples/los-coihues.yaml --salida informe-los-coihues/
 ```
 
-Entrega un borrador con el estado de cada verificación, los supuestos, lo que falta y quién elabora cada documento. **No declara que el proyecto cumpla** ni reemplaza una memoria de cálculo. Las conductividades las entregas tú, con su fuente.
+Con `--salida <carpeta>/` (un directorio existente o una ruta terminada en `/`) escribe `informe.md` y los esquemas SVG en `esquemas/`. Cualquier otra ruta, como `--salida informe.md`, escribe un solo archivo.
+
+Entrega un borrador con portada, recorrido de la envolvente, cada exigencia con su cálculo, soluciones para lo que no cumple, supuestos, lo que falta y el origen de cada dato. **No declara que el proyecto cumpla** ni reemplaza una memoria de cálculo. Las conductividades (λ) y los factores de vapor (μ) los entregas tú, con su fuente: los que no la tienen salen como supuestos.
 
 ## Límites que debes conocer
 
 - **Las normas NCh son propiedad del INN.** La skill no reproduce su texto, tablas ni fórmulas. Se consultan en el [visor oficial del MINVU](https://normastecnicas.minvu.cl/).
 - **Los modelos de IA pueden equivocarse aunque la skill tenga el dato correcto.** En las pruebas ocurrió, como se explica abajo.
 - **La vigencia importa.** La mayoría de las soluciones del LOSCAT E14 vence en diciembre de 2026. Revisa la ficha a la fecha de tu permiso.
-- **El borrador de informe solo se probó con un proyecto ficticio.** Revisa con especial cuidado lo que genere con un proyecto real.
+- **Los cálculos son de apoyo, no una memoria firmada.** La condensación (B) se acredita con la planilla MINVU «Análisis higrotérmico» o una memoria de cálculo; `condensacion.py` ayuda a revisarla. La infiltración y permeabilidad (C) se tratan de forma declarativa (qué ensayo o documento corresponde) y la ventilación (D) se declara sin calcular caudales.
+- **El informe se probó con pocos proyectos** (Casa Los Coihues y ejemplos ficticios). Revisa con especial cuidado lo que genere con un proyecto real.
+- Detalle de uso, de la normativa y de cómo se construyó la skill: [manual](docs/manual.md).
 - **Hay temas pendientes o fuera de alcance:**
   - Pendientes: el umbral de la vía CEV por demanda, la edición oficial de varias NCh y algunas brechas de la tabla de zonas.
   - Fuera de alcance: FSEV, VIT, CES y CVS. La skill los detecta y deriva a su fuente.

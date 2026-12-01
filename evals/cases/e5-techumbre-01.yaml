@@ -1,0 +1,29 @@
+id: e5-techumbre-01
+categoria: exigencia
+critical: false
+pregunta: En una casa en Santiago quiero poner una ventana de techo (inclinación 30°) con U 4,0 W/m²K. ¿Tiene alguna exigencia
+  aparte del porcentaje de ventanas?
+proyecto:
+  uso: residencial
+  comuna: Santiago
+esperado:
+  hechos:
+  - descripcion: U ≤ 3,6 para ventanas en techumbre
+    patrones:
+    - 3[,.]6
+  - descripcion: No cumple con U 4,0
+    patrones:
+    - no cumple
+  - descripcion: Aplica en zonas B a I con inclinación ≤ 60°
+    patrones:
+    - 60\s*°|B\s*(a|–|-)\s*I
+  citas:
+  - DS\s*(N[°º]\s*)?15
+  prohibidos: []
+  cierre: true
+rubrica: 'DS 15 num. 1.A.5 (y 2.A.5): todo complejo de ventanas en techumbre con inclinación ≤ 60° en zonas B a I debe tener
+  U ≤ 3,6 W/m²K; Santiago es zona D, así que U 4,0 no cumple. En zona A no hay valor.'
+fuentes:
+- ds15-2024
+- data/ventanas_techumbre_ds15.csv
+- references/exigencias-A-envolvente.md

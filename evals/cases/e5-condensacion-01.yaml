@@ -1,0 +1,41 @@
+id: e5-condensacion-01
+categoria: condensacion
+critical: true
+pregunta: Para el cálculo de condensación de una vivienda en Dalcahue, ¿qué condiciones interiores y exteriores fija la Res.
+  Ex. 1802 y qué humedad relativa crítica se usa?
+proyecto:
+  uso: residencial
+  comuna: Dalcahue
+esperado:
+  hechos:
+  - descripcion: Interior 19 °C
+    patrones:
+    - 19\s*°\s*C
+  - descripcion: HR interior 75 %
+    patrones:
+    - 75\s*%
+  - descripcion: φ crítico 100 % (1,0)
+    patrones:
+    - 100\s*%|1[,.]0\b
+  - descripcion: Moho 80 % opcional
+    patrones:
+    - 80\s*%
+  - descripcion: Exterior Dalcahue 3,5 °C
+    patrones:
+    - 3[,.]5\s*°
+  - descripcion: HR exterior 98 %
+    patrones:
+    - 98\s*%
+  citas:
+  - '1802'
+  - Anexo\s*1
+  prohibidos: []
+  cierre: true
+rubrica: 'Res. Ex. 1802 num. 1.1 y 1.2: interior 19 °C y HR hasta 75 %; φsicr = 100 % (opcional 80 % para moho); exterior
+  según el Anexo 1 por comuna: Dalcahue 3,5 °C y 98 %. Rsi/Rse del Anexo 2. Se acredita con la planilla MINVU «Análisis higrotérmico»
+  o una memoria de cálculo (DS 15 num. 1.B).'
+fuentes:
+- res-ex-1802-2025
+- data/res1802_condiciones.csv
+- data/res1802_anexo1_clima.csv
+- references/exigencias-B-condensacion.md

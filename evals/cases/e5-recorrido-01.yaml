@@ -1,0 +1,28 @@
+id: e5-recorrido-01
+categoria: exigencia
+critical: false
+pregunta: En un edificio de departamentos incluimos dentro de la envolvente térmica una bodega cerrada. ¿Las ventanas de esa
+  bodega tienen que cumplir el porcentaje de ventanas (A.5)? ¿Qué sí le aplica?
+esperado:
+  hechos:
+  - descripcion: A.5 no aplica a la bodega
+    patrones:
+    - no aplica|exent|no (se )?exige
+  - descripcion: Sí aplican A.1–A.4 / U opacos
+    patrones:
+    - A\.?1|opac|muros?|techumbre
+  - descripcion: Sí aplica condensación (B)
+    patrones:
+    - condensaci
+  citas:
+  - MRT|Manual
+  - Tabla\s*51
+  prohibidos: []
+  cierre: true
+rubrica: 'MRT V1.04, Tabla 51 (p. 120): a un recinto de uso fuera del alcance de la RT dentro de la envolvente residencial
+  se le exigen A.1–A.4, A.6, B y C (sellos y permeabilidad de puertas y ventanas), pero no A.5, el ensayo de infiltración
+  en terreno ni D. El manual recomienda las mismas ventanas por continuidad. Es criterio del manual (prevalencia inferior
+  al DS 15).'
+fuentes:
+- mrt-v1-04
+- references/recorrido-e-informe.md

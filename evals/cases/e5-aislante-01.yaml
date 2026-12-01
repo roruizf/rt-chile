@@ -1,0 +1,34 @@
+id: e5-aislante-01
+categoria: vias
+critical: false
+pregunta: 'Muro en zona G: OSB 11,1 mm (λ 0,10) + EPS (λ 0,0413) + OSB 11,1 mm. ¿Qué espesor mínimo de EPS necesito para cumplir
+  por la vía del U y cuál por la vía del aislante rotulado R100?'
+proyecto:
+  uso: residencial
+esperado:
+  hechos:
+  - descripcion: 'Vía U: U ≤ 0,40 → ≈ 87 mm de EPS'
+    patrones:
+    - 8[67]\s*mm|0[,.]08[67]
+  - descripcion: 'Vía R100: 250 → ≈ 103 mm'
+    patrones:
+    - 10[34]\s*mm|0[,.]10[34]
+  - descripcion: R100 mínimo 250
+    patrones:
+    - \b250\b
+  - descripcion: U máx. muro zona G 0,40
+    patrones:
+    - 0[,.]40?\b
+  citas:
+  - Tabla\s*1
+  - Tabla\s*2
+  prohibidos: []
+  cierre: true
+rubrica: 'Vía U (Tabla 1, G muro ≤ 0,40): Rt ≥ 2,5; R del EPS ≥ 2,5 − 0,13 − 0,04 − 2·0,111 = 2,108 → e ≥ 0,0871 m (87 mm).
+  Vía R100 (Tabla 2, G muro 250): R del aislante ≥ 2,5 → e ≥ 0,103 m (103 mm), con aislante rotulado NCh 2251. La vía R100
+  exige más espesor porque no cuenta las otras capas ni las resistencias superficiales. Las λ las da el usuario.'
+fuentes:
+- ds15-2024
+- res-ex-1802-2025
+- references/exigencias-A-envolvente.md
+- references/vias-acreditacion.md
