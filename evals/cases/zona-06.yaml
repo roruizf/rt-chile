@@ -6,7 +6,7 @@ esperado:
   hechos:
   - descripcion: No está en la tabla oficial / pendiente
     patrones:
-    - no (est[aá]|figura|aparece)|pendiente|no asigna
+    - no (est[aá]|figura|aparece)|pendiente|no asigna|no tiene zona
   citas: []
   prohibidos: []
   cierre: true

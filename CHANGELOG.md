@@ -60,6 +60,10 @@ Además:
 
 - **V11:** la recepción atribuye el ensayo de infiltración al «4.1.10 num. 1.C/2.C (DS 15), presentado según 5.2.6 N° 7».
 - **T5:** instalación por proyecto con `install.sh --project <ruta>`, en vez de un `cp` manual que copiaba `tests/`.
+- **Evals y `SKILL.md`:** el calificador normaliza «N.º», «N.°», «Nro.» y «N°» a «Nº», acepta «DS MMA/MINVU Nº …» y
+  «**Zona térmica:** X», y en zona-06 acepta «no tiene zona». `SKILL.md` pide listar Rsi y Rse por separado, nombrar la
+  tabla del plan en la línea donde se aplica, resumir con citas y pendientes tras correr `informe.py`, cerrar siempre
+  con los links (también fuera de alcance) y citar la NCh 3295 en el ensayo de infiltración.
 
 ## [1.1.0] — 2026-11-21
 

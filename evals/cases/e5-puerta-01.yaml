@@ -10,7 +10,7 @@ esperado:
   hechos:
   - descripcion: Zona G
     patrones:
-    - zona\s*(t[eé]rmica\s*)?G\b
+    - zona(\s+t[eé]rmica)?[\s:*]*G\b
   - descripcion: U máx. puerta 1,70
     patrones:
     - 1[,.]70?\b

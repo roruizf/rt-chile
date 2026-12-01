@@ -10,7 +10,7 @@ esperado:
   hechos:
   - descripcion: Zona B por altitud
     patrones:
-    - zona\s*(t[eé]rmica\s*)?B\b
+    - zona(\s+t[eé]rmica)?[\s:*]*B\b
   - descripcion: U muro 0,80
     patrones:
     - 0[,.]80

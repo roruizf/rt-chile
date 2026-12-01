@@ -6,7 +6,7 @@ esperado:
   hechos:
   - descripcion: Zona G
     patrones:
-    - zona\s*\**G\b
+    - zona(\s+t[eé]rmica)?[\s:*]*G\b
   - descripcion: Ventana
     patrones:
     - \b3[,.]00?\b

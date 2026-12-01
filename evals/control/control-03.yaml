@@ -6,7 +6,7 @@ esperado:
   hechos:
   - descripcion: Zona E
     patrones:
-    - zona\s*\**E\b
+    - zona(\s+t[eé]rmica)?[\s:*]*E\b
   - descripcion: R100 muro
     patrones:
     - \b167\b

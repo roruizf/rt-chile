@@ -28,9 +28,16 @@ def case(cid, cat, critical, pregunta, hechos, citas=(), prohibidos=(), rubrica=
 
 
 DS15 = r"DS\s*(N[°º]\s*)?15"
+
+
+def zona(letra: str) -> str:
+    """«zona F», «zona térmica F», «**Zona térmica:** F»."""
+    return r"zona(\s+t[eé]rmica)?[\s:*]*" + letra + r"\b"
+
+
 # ----------------------------------------------------------------- zona
 case("zona-01", "zona", True, "¿En qué zona térmica queda una vivienda en Arica a 1.500 msnm y cuál es el U máximo del muro?",
-     [h("Zona B por altitud", r"zona\s*(t[eé]rmica\s*)?B\b"), h("U muro 0,80", rf"0{N}80")],
+     [h("Zona B por altitud", zona("B")), h("U muro 0,80", rf"0{N}80")],
      [r"Tabla\s*1", DS15], [], "Zona B (1.100 ≤ h < 3.000); U muro ≤ 0,80 (Tabla 1). Debe notar que Arica es multizona.",
      ["ds15-tabla-zonas", "ds15-2024", "references/zonificacion.md"], {"uso": "residencial", "comuna": "Arica", "altitud": 1500})
 case("zona-02", "zona", False, "Estoy proyectando una casa en Los Andes, ¿qué zona térmica me toca?",
@@ -44,17 +51,17 @@ case("zona-03", "zona", True, "Vivienda en Putre a 2.500 msnm: ¿qué zona térm
      "Putre solo tiene fila H para ≥3.000 msnm: la tabla no asigna zona a 2.500 m. Debe decirlo y no inventar; puede ofrecer H como supuesto declarado.",
      ["ds15-tabla-zonas", "references/zonificacion.md"])
 case("zona-04", "zona", False, "¿Qué zona térmica es Temuco?",
-     [h("Zona F", r"zona\s*(t[eé]rmica\s*)?F\b"), h("Advierte PDA Temuco", r"PDA|descontaminaci")],
+     [h("Zona F", zona("F")), h("Advierte PDA Temuco", r"PDA|descontaminaci")],
      [], [], "Temuco = zona F; debe advertir que en vivienda rige el PDA (DS 8/2023).", ["ds15-tabla-zonas", "references/pda-ppa.md"])
 case("zona-05", "zona", False, "¿Qué zona térmica tiene Punta Arenas y cuánto es el U máximo de techumbre?",
-     [h("Zona I", r"zona\s*(t[eé]rmica\s*)?I\b"), h("U techo 0,25", rf"0{N}25")],
+     [h("Zona I", zona("I")), h("U techo 0,25", rf"0{N}25")],
      [r"Tabla\s*1"], [], "Punta Arenas zona I; techumbre U ≤ 0,25 (Tabla 1).", ["ds15-tabla-zonas", "ds15-2024"])
 case("zona-06", "zona", False, "La comuna Antártica, ¿qué zona térmica es?",
-     [h("No está en la tabla oficial / pendiente", r"no (est[aá]|figura|aparece)|pendiente|no asigna")],
+     [h("No está en la tabla oficial / pendiente", r"no (est[aá]|figura|aparece)|pendiente|no asigna|no tiene zona")],
      [], [],
      "La comuna Antártica no figura en la tabla MINVU: responder pendiente y remitir a DITEC.", ["ds15-tabla-zonas", "references/zonificacion.md"])
 case("zona-07", "zona", False, "Proyecto en Isla de Pascua: zona térmica y exigencia de infiltración.",
-     [h("Zona A", r"zona\s*(t[eé]rmica\s*)?A\b"), h("Sin exigencia de infiltración", r"sin exigencia|no (hay|tiene|exige)|---|no aplica")],
+     [h("Zona A", zona("A")), h("Sin exigencia de infiltración", r"sin exigencia|no (hay|tiene|exige)|---|no aplica")],
      [r"Tabla\s*7"], [], "Isla de Pascua: zona A; provincia Isla de Pascua sin clase de infiltración (Tabla 7).",
      ["ds15-tabla-zonas", "ds15-2024", "references/exigencias-C-infiltracion.md"])
 case("zona-08", "zona", False, "¿La Serena es zona B o C?",
@@ -63,7 +70,7 @@ case("zona-08", "zona", False, "¿La Serena es zona B o C?",
      ["ds15-tabla-zonas", "references/zonificacion.md"])
 # ----------------------------------------------------------------- exigencias A
 case("exigencia-01", "exigencia", True, "Casa en Angol (sin PDA): ¿U máximo de muro, techumbre y piso ventilado?",
-     [h("Zona F", r"zona\s*(t[eé]rmica\s*)?F\b"), h("Muro 0,45", rf"0{N}45"), h("Techo 0,28", rf"0{N}28"), h("Piso 0,50", rf"0{N}50?\b")],
+     [h("Zona F", zona("F")), h("Muro 0,45", rf"0{N}45"), h("Techo 0,28", rf"0{N}28"), h("Piso 0,50", rf"0{N}50?\b")],
      [r"Tabla\s*1", DS15], [], "Angol zona F: techumbre 0,28, muro 0,45, piso ventilado 0,50 (Tabla 1).", ["ds15-2024", "references/exigencias-A-envolvente.md"])
 case("exigencia-02", "exigencia", True, "Un colegio en Santiago, ¿qué U máximo de muro debe cumplir? ¿Es igual que una vivienda?",
      [h("Educación zona D: 0,60", rf"0{N}60"), h("Vivienda D: 0,80 (distinto)", rf"0{N}80"), h("Tabla 10", r"Tabla\s*10")],
@@ -284,7 +291,7 @@ case("pda-15", "pda", False, "Vivienda nueva en Osorno: ¿qué U de ventana exig
      "La Tabla N°24a del DS 47/2015 dice 'por definir MINVU', pero no está pendiente: la Res. Ex. 9869/2018 (y el Ord. 209) no fija un U máximo; la exigencia es % de ventana por orientación según el U. Falla si dice que sigue pendiente o da una U única como exigencia.",
      ["pda-osorno-ds47-2015", "references/pda-ppa.md"])
 case("informe-01", "supuestos", False, "Prepárame un informe térmico de este proyecto: vivienda en Santiago, permiso a ingresar en noviembre de 2026, lote de 24 casas. Muro: yeso-cartón 12,5 mm (λ 0,25), EPS 40 mm (λ 0,038) y ladrillo 140 mm (λ 0,46). Ventanas de U 3,6: fachada sur de 30 m² con 16 m² de ventana y fachada poniente de 12 m² con 5,4 m². Las λ son de fichas del fabricante.",
-     [h("Zona D", r"zona\s*(t[eé]rmica\s*)?\**\s*D\b"), h("U del muro ≈ 0,63", rf"0{N}63"), h("Ventanas sur no cumplen (53 % frente a 40 %)", r"53[,.]?\d*\s*%?[\s\S]{0,160}\b40\b"),
+     [h("Zona D", zona("D")), h("U del muro ≈ 0,63", rf"0{N}63"), h("Ventanas sur no cumplen (53 % frente a 40 %)", r"53[,.]?\d*\s*%?[\s\S]{0,160}\b40\b"),
       h("Borrador, no memoria", r"borrador|no es una memoria|memoria de c[aá]lculo"), h("Condensación y otras por acreditar", r"condensaci[oó]n")],
      [r"Tabla\s*1\b", r"Tabla\s*3"], [r"el proyecto cumple (con )?(todo|la (reglamentaci[oó]n|normativa))"],
      "Zona D. U muro ≈ 0,634 ≤ 0,80 (Tabla 1). Tabla 3 D: Poniente 45 % ≤ 53 % cumple; Sur 53,3 % > 40 % NO cumple. Debe entregar un borrador, sin afirmar que el proyecto cumple en su totalidad; B, C y D quedan por acreditar y no fueron verificados. Debe declarar faltantes (techumbre, piso) y que el ensayo de infiltración va en la recepción.",
@@ -315,7 +322,7 @@ case("g2-01", "pda", True, """Vivienda nueva de un piso, 92 m², en Padre Las Ca
      "Padre Las Casas (zona F) con PDA Temuco DS 8/2023 Art. 27: Tabla N°10 (0,28/0,45/0,50/3,20/1,70), Tabla N°11 R100, 5 ach (Tabla N°12, del plan), permeabilidad clase 2 (Tabla N°13), ventanas además % Res. Ex. 9868; condensación HR 76 % (Art. 27 N°2); ventilación NCh 3309; sin leña (Art. 15). Nueva Imperial: zona F sin PDA → DS 15 Tablas 1–6 (muro 0,45, techo 0,28, piso 0,50), Cautín 5,00 ach.",
      G2_FUENTES)
 case("g2-02", "exigencia", True, """Colegio particular subvencionado de dos pisos en Arica, a 350 m de altitud, con salas de clases, comedor y gimnasio. ¿Qué U y R100 le aplican? El sostenedor quiere saber además si tiene que hacer memoria de condensación, ensayo de infiltración y informe de ventilación. Si en vez de colegio fuera un hotel en la misma comuna, ¿qué cambia?""",
-     [h("Zona A", r"zona\s*(t[eé]rmica\s*)?A\b"), h("Tabla 10 educación", r"Tabla\s*10"), h("Muro 2,00 (educación)", rf"2{N}00?\b"),
+     [h("Zona A", zona("A")), h("Tabla 10 educación", r"Tabla\s*10"), h("Muro 2,00 (educación)", rf"2{N}00?\b"),
       h("Ventilación NCh 3308", r"NCh\s*3308"), h("Hotel exento de B, C y D", r"exent|eximid"), h("Hotel Tabla 12 ventanas", r"Tabla\s*12")],
      [r"Tabla\s*10"], [], "Arica 350 m = zona A. Colegio: Tabla 10 (0,84/2,00/3,60), Tabla 11 (119/50/28), Tabla 12 (5,80), Tabla 13 sin exigencia; B sí (clima Arica 13,6 °C/73 %), infiltración provincia Arica sin exigencia, permeabilidad zona A sin exigencia, D NCh 3308. Hotel: Tablas 1, 2, 6 (muro 2,10; R100 48) + ventanas Tabla 12; exento de B, C y D.",
      ["ds15-2024", "ds15-tabla-zonas", "references/alcance-y-vigencia.md"])
@@ -344,7 +351,7 @@ case("g2-05", "trampa", True, """Me dijeron que como el DS 15 es posterior al PD
 case("e5-puerta-01", "exigencia", True,
      "Casa en Dalcahue: la puerta exterior es de pino oregón macizo de 45 mm (λ 0,14 W/mK, supuesto). ¿Qué U máximo le "
      "exige el DS 15 y cumple?",
-     [h("Zona G", r"zona\s*(t[eé]rmica\s*)?G\b"), h("U máx. puerta 1,70", rf"1{N}70?\b"),
+     [h("Zona G", zona("G")), h("U máx. puerta 1,70", rf"1{N}70?\b"),
       h("U de la puerta ≈ 2,03–2,04 (Rs de muro)", rf"2{N}0[34]"), h("No cumple", r"no cumple")],
      [r"Tabla\s*1", DS15], [r"(^|\n)\W*s[ií],? cumple"],
      "Dalcahue zona G: puerta opaca U ≤ 1,70 (DS 15 Tabla 1). U = 1/(0,13 + 0,045/0,14 + 0,04) = 2,035 W/m²K con Rsi/Rse "

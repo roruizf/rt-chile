@@ -6,7 +6,7 @@ esperado:
   hechos:
   - descripcion: Zona I
     patrones:
-    - zona\s*(t[eé]rmica\s*)?I\b
+    - zona(\s+t[eé]rmica)?[\s:*]*I\b
   - descripcion: U techo 0,25
     patrones:
     - 0[,.]25

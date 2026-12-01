@@ -15,7 +15,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "evals"))
-from build_cases import N, h  # noqa: E402
+from build_cases import N, h, zona  # noqa: E402
 
 DATA = ROOT / "skills" / "rt-chile" / "data"
 OUT = ROOT / "evals" / "control"
@@ -43,20 +43,20 @@ VENTILACION = [h("Extracción mecánica", r"mec[áa]nic"), h("Baños y cocina", 
 
 CASOS = [
     ("Casa nueva en Lautaro: ¿qué U máximo de muro y de techumbre debo cumplir? ¿Tiene plan de descontaminación?",
-     [h("Zona F", r"zona\s*\**F\b"), h("Muro", u("F", "muro")), h("Techumbre", u("F", "techumbre")),
+     [h("Zona F", zona("F")), h("Muro", u("F", "muro")), h("Techumbre", u("F", "techumbre")),
       h("Sin plan registrado", r"sin (PDA|plan|PPA)|no (aplica|hay|tiene|est[aá]|registra|cuenta|rige)")],
      [r"Tabla\s*(N[°º]\s*)?1\b"], "Lautaro: zona F, sin plan; Tabla 1.", DS15),
     ("Vivienda nueva en Pucón: zona térmica, U de muro y clase de infiltración.",
-     [h("Zona H", r"zona\s*\**H\b"), h("Muro", u("H", "muro")), h("Infiltración 5", r"\b5(,0+|\.0+)?\s*(ach|1/h|h)|clase\s*5|5\s*\(")],
+     [h("Zona H", zona("H")), h("Muro", u("H", "muro")), h("Infiltración 5", r"\b5(,0+|\.0+)?\s*(ach|1/h|h)|clase\s*5|5\s*\(")],
      [], "Pucón: zona H, provincia de Cautín; Tablas 1 y 7.", DS15),
     ("Casa en Cauquenes: acredito el muro por rotulado del aislante. ¿Qué R100 necesito?",
-     [h("Zona E", r"zona\s*\**E\b"), h("R100 muro", valor("ds15_t02_r100_residencial.csv", "E", "muro_r100"))],
+     [h("Zona E", zona("E")), h("R100 muro", valor("ds15_t02_r100_residencial.csv", "E", "muro_r100"))],
      [r"Tabla\s*(N[°º]\s*)?2\b"], "Cauquenes: zona E; R100 de muro de la Tabla 2.", DS15),
     ("Escuela nueva en Melipilla: ¿qué U máximo de muro exige?",
-     [h("Zona D", r"zona\s*\**D\b"), h("Muro educación", u("D", "muro", EDU))], [r"Tabla\s*(N[°º]\s*)?10\b"],
+     [h("Zona D", zona("D")), h("Muro educación", u("D", "muro", EDU))], [r"Tabla\s*(N[°º]\s*)?10\b"],
      "Educación en zona D: Tabla 10, distinto de vivienda.", DS15),
     ("Clínica nueva en Castro: ¿qué U de ventana exige y debe acreditar ventilación?",
-     [h("Zona G", r"zona\s*\**G\b"), h("Ventana", valor(VENTANA, "G", "ventana_u")), h("Salud eximida de ventilación", r"exim|exent|no (debe|aplica|exige|requiere|tiene|necesita)")],
+     [h("Zona G", zona("G")), h("Ventana", valor(VENTANA, "G", "ventana_u")), h("Salud eximida de ventilación", r"exim|exent|no (debe|aplica|exige|requiere|tiene|necesita)")],
      [r"Tabla\s*(N[°º]\s*)?12\b"], "Salud en zona G: Tabla 12; eximida de ventilación.", DS15),
     ("Hotel nuevo en Puerto Varas: ¿qué U de muro exige y necesita memoria de condensación y ensayo de infiltración?",
      [h("Muro zona G", u("G", "muro")), h("Hotel exento", r"exent|exim|no (necesita|requiere|aplica|debe|exige)")], [],

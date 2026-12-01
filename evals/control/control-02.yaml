@@ -6,7 +6,7 @@ esperado:
   hechos:
   - descripcion: Zona H
     patrones:
-    - zona\s*\**H\b
+    - zona(\s+t[eé]rmica)?[\s:*]*H\b
   - descripcion: Muro
     patrones:
     - \b0[,.]30?\b

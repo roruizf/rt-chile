@@ -8,7 +8,7 @@ esperado:
   hechos:
   - descripcion: Zona A
     patrones:
-    - zona\s*(t[eé]rmica\s*)?A\b
+    - zona(\s+t[eé]rmica)?[\s:*]*A\b
   - descripcion: Tabla 10 educación
     patrones:
     - Tabla\s*10

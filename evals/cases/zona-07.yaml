@@ -6,7 +6,7 @@ esperado:
   hechos:
   - descripcion: Zona A
     patrones:
-    - zona\s*(t[eé]rmica\s*)?A\b
+    - zona(\s+t[eé]rmica)?[\s:*]*A\b
   - descripcion: Sin exigencia de infiltración
     patrones:
     - sin exigencia|no (hay|tiene|exige)|---|no aplica

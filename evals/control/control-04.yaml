@@ -6,7 +6,7 @@ esperado:
   hechos:
   - descripcion: Zona D
     patrones:
-    - zona\s*\**D\b
+    - zona(\s+t[eé]rmica)?[\s:*]*D\b
   - descripcion: Muro educación
     patrones:
     - \b0[,.]60?\b

@@ -180,6 +180,10 @@ def ask(agent: str, prompt: str, cwd: Path, timeout: int, model: str | None = No
 
 def normalizar(ans: str) -> str:
     """'Tablas 7 y 14' -> 'Tabla 7 y Tabla 14' (para que los patrones de cita no dependan del plural)."""
+    # «N.º», «N.°», «N. º», «Nro.», «N°» delante de un número -> «Nº» (los patrones aceptan N[°º])
+    ans = re.sub(r"\bN(?:ro\.?|\.?\s*[º°])\s*(?=\d)", "Nº ", ans, flags=re.I)
+    # «DS MMA Nº 25», «DS MINVU 8» -> «DS Nº 25», «DS 8»
+    ans = re.sub(r"\bDS\s+(?:MMA|MINVU)\s+(?=Nº|\d)", "DS ", ans, flags=re.I)
     ans = re.sub(r"Tablas\s+(N[°º]\s*)?(\d+)((?:\s*,\s*\d+)*)\s+y\s+(\d+)",
                  lambda m: "Tabla " + m.group(2) + "".join(f", Tabla {x.strip()}" for x in m.group(3).split(",") if x.strip())
                  + " y Tabla " + m.group(4), ans)

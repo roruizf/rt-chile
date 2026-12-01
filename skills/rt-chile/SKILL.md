@@ -73,7 +73,8 @@ evaluador energético.
 4. **Exigencias A–D** según el uso. Hotel: exento de B, C y D. Salud: exenta solo de D.
    - A → `references/exigencias-A-envolvente.md` (Tablas 1–6, 10–13; `scripts/u_check.py`, `scripts/ventanas.py`):
      - A.1–A.4: techumbre, muros, piso ventilado y **puertas** (`u_check.py` con `"elemento": "puerta"`; vía R100 si
-       hay una capa marcada `"aislante": true`).
+       hay una capa marcada `"aislante": true`). Al dar un U calculado, lista Rsi y Rse por separado, cada una con su
+       valor, no solo la suma.
      - A.5 **por unidad habitacional** (`ventanas.py --uh`): tabla del plan si la fija, si no OGT, Tabla 3 y Upvm;
        ventanas en techumbre (`data/ventanas_techumbre_ds15.csv`). Los recintos que no son vivienda dentro de la
        envolvente quedan exentos (MRT V1.04, Tabla 51).
@@ -83,7 +84,8 @@ evaluador energético.
      num. 1.3; condiciones en `data/res1802_condiciones.csv`). Siempre di que B se acredita con la planilla MINVU
      «Análisis higrotérmico» o una memoria de cálculo: el script es de apoyo. Si falta μ de una capa, pídelo: no lo
      inventes.
-   - C → `references/exigencias-C-infiltracion.md` (Tablas 7–9, 14–16)
+   - C → `references/exigencias-C-infiltracion.md` (Tablas 7–9, 14–16). Al mencionar el ensayo de infiltración
+     (blower door), cita la NCh 3295.
    - D → `references/exigencias-D-ventilacion.md`; en vivienda con plan, también lo que entrega `scripts/pda.py`
 5. **Vías de acreditación** → `references/vias-acreditacion.md`, y `references/loscat.md` +
    `data/loscat_e14_indice.csv` (vigencias). Para lo que no cumple, **`scripts/soluciones.py`** da el aislante mínimo
@@ -111,17 +113,21 @@ metodología, A.1–A.6 (A.5 por UH), B, C, D, soluciones, resumen con supuestos
 límites. Es un **borrador editable**: no lo presentes como memoria de cálculo ni digas que el proyecto cumple en su
 totalidad. Las λ y μ las entrega el usuario con su fuente; las que no la tienen salen como supuestos.
 
+Después de correr `informe.py`, resume en el chat los resultados, cada exigencia con su cita (instrumento + Tabla N),
+y lista lo que queda por acreditar, incluida la condensación (B).
+
 ## Formato de respuesta
 
 1. **Respuesta directa** en 1–3 líneas: qué aplica y si cumple, no cumple o depende de un dato.
 2. **Datos del caso:** uso, comuna, zona (con su condición), PDA (sí/no, cuál) y fecha considerada. Si hay supuestos,
    lístalos en **Supuestos**.
 3. **Exigencias que aplican.** Usa una tabla breve con el valor y la cita, por ejemplo "U muro ≤ 0,45 W/m²K — DS 15,
-   Tabla 1, zona F". Marca las exenciones. Con plan, agrega la columna "Art. 4.1.10 (informativo)".
+   Tabla 1, zona F". Marca las exenciones. Con plan, agrega la columna "Art. 4.1.10 (informativo)". Al aplicar una
+   tabla de un plan (por ejemplo, la de muestras de infiltración), nombra el número de tabla en la misma línea.
 4. **Cómo acreditar**, elemento por elemento, con quién firma y en qué etapa.
 5. **Pendientes o advertencias**, cuando los haya: vigencia LOSCAT, ítems pendientes, cobertura parcial del PDA o
    posible FSEV/VIT.
-6. **Cierre (siempre):**
+6. **Cierre (siempre, también en las respuestas fuera de alcance):**
    - *Límites:* "Orientación técnica; puede contener errores. Verifica cada valor en la fuente oficial antes de usarlo.
      No reemplaza la revisión del profesional competente ni el pronunciamiento de la DOM. Verificado contra fuentes al
      <fecha de los references usados>."
