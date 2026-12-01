@@ -2,6 +2,65 @@
 
 Versionado semántico. Criterios en [docs/mantencion.md](docs/mantencion.md).
 
+## [1.2.0] — 2026-11-30
+
+Motor de cálculo de la envolvente e informe en el orden del formato del MRT V1.04. **Los datos normativos existentes no
+cambiaron:** ningún CSV de `data/` de la versión 1.1.0 se modificó; solo se agregaron tres CSV nuevos, cada uno con su
+fuente verificada.
+
+### Agregado
+
+- `scripts/condensacion.py`: condensación superficial e intersticial en un momento único (Res. Ex. 1802), secciones A y
+  B, excepciones del num. 1.3 y μ que nunca se supone (si falta, se nombra). Algoritmo propio escrito desde la planilla
+  MINVU «Análisis higrotérmico» v2026.07.13, con paridad comprobada contra esa planilla (oráculo de desarrollo
+  `scripts/oraculo_higrotermico.py`, fuera del wheel; `docs/oraculo-higrotermico.md`).
+- `scripts/soluciones.py`: aislante mínimo por U y por R100, y 2–3 alternativas recalculadas por incumplimiento
+  (opacos, puertas, ventanas por orientación y sobrecimiento), con quién ejecuta, por qué vía se acredita y su cita.
+- `scripts/esquemas.py`: SVG deterministas de la sección de capas y del diagrama de Glaser (eje S'd).
+- `u_check.py`: puertas (`"elemento": "puerta"`), R por capa, vía R100 y `--sobrecimiento` (A.6, Tabla 6/13 o el
+  plan, casa sobre pilotes).
+- `ventanas.py --uh`: A.5 por unidad habitacional (tabla del plan, OGT, Tabla 3, Upvm y ventanas en techumbre) y
+  recintos exentos de A.5 (MRT V1.04, Tabla 51).
+- `pda.py`: otras exigencias del plan (Temuco, Art. 15: vivienda nueva sin calefacción a leña).
+- Datos nuevos: `data/pda_otras_exigencias.csv`, `data/ventanas_techumbre_ds15.csv`, `data/res1802_condiciones.csv`.
+- `references/recorrido-e-informe.md` (recorrido de la envolvente y estructura del informe, MRT V1.04 Tablas 50–52);
+  MRT V1.04 y la planilla higrotérmica `verified` en el manifiesto (la planilla no entra a NotebookLM).
+- `install.sh --project <ruta>`: instalación por proyecto, sin la carpeta `tests/`.
+- Ejemplos `examples/los-coihues.yaml` (vivienda sobre pilotes en Dalcahue) y `examples/edificio-ejemplo.yaml`
+  (edificio ficticio en Temuco con varias UH).
+- Paquete: `rt_chile.condensacion()`, `soluciones()`, `esquemas()` e `informe()`. Los tres primeros no tocan
+  `sys.path`; `informe()` agrega su carpeta, como siempre lo hizo `informe.py`.
+- Test de compatibilidad con Python 3.8 y biblioteca estándar para los scripts distribuidos.
+
+### Cambiado
+
+- `informe.py` sigue el formato propuesto del MRT V1.04: portada, descripción con el recorrido de la envolvente,
+  metodología, A.1–A.6 (A.5 por UH), B, C, D, soluciones, resumen con supuestos y faltantes, origen de los datos y
+  límites. `--salida <carpeta>/` (directorio existente o ruta terminada en `/`) escribe `informe.md` y los SVG;
+  cualquier otra ruta escribe un archivo, como antes. `generar(p, hoy)` conserva su firma.
+- `SKILL.md`: flujo con puertas, A.5 por UH, A.6, condensación con `scripts/condensacion.py` y soluciones; nueva
+  referencia del recorrido y del informe.
+
+### Corregido
+
+Hallazgos de la prueba Casa Los Coihues:
+
+1. El informe ya no escribe «Ninguno» si faltan datos, y lista como supuesto cada λ sin fuente, con elemento y capa.
+2. El informe evalúa puertas, sobrecimiento y el % de ventanas de un plan de descontaminación.
+3. La columna R de cada capa se llena cuando la capa trae espesor y λ.
+4. `u_check.py` acepta puertas y capas de espesor 0.
+5. Conteo de `pda_minvu_actos.csv` alineado: 454 valores en `data/README.md` y en `references/pda-ppa.md`.
+6. `pda.py Temuco` muestra el Art. 15 (calefacción distinta de la leña).
+7. La instalación por proyecto (`install.sh --project`) excluye los tests y la guía lo dice.
+8. Casa sobre pilotes: A.6 no aplica (sin piso sobre el terreno, el piso es piso ventilado y se verifica en A.3).
+   Sigue abierto si el pellet cuenta como «distinto de la leña» en el Art. 15 de Temuco.
+9. El informe trae el detalle de cada cálculo, el origen de cada dato y soluciones recalculadas por incumplimiento.
+
+Además:
+
+- **V11:** la recepción atribuye el ensayo de infiltración al «4.1.10 num. 1.C/2.C (DS 15), presentado según 5.2.6 N° 7».
+- **T5:** instalación por proyecto con `install.sh --project <ruta>`, en vez de un `cp` manual que copiaba `tests/`.
+
 ## [1.1.0] — 2026-11-21
 
 Empaquetado. Sin cambios en los datos normativos, en `SKILL.md`, en las referencias, en los scripts ni en `install.sh`.

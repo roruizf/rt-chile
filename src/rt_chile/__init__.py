@@ -1,7 +1,11 @@
 """rt-chile como paquete Python: datos y scripts de la skill (DS 15/2024, Art. 4.1.10 OGUC).
 
 Solo biblioteca estándar; Python 3.8 o superior. Instalado, los datos y scripts viven en rt_chile/data y
-rt_chile/scripts; usado desde el repo, en skills/rt-chile/. Los scripts se cargan por ruta, sin tocar sys.path.
+rt_chile/scripts; usado desde el repo, en skills/rt-chile/. Los scripts se cargan por ruta, con un nombre privado.
+
+zona(), ventanas(), u_check(), condensacion(), soluciones() y esquemas() no tocan sys.path. informe() sí: al cargarse,
+scripts/informe.py agrega su carpeta a sys.path para importar sus scripts hermanos (comportamiento histórico de ese
+script).
 """
 from __future__ import annotations
 
@@ -11,7 +15,7 @@ import sys
 from pathlib import Path
 from types import ModuleType
 
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 
 _AQUI = Path(__file__).resolve().parent
 _SKILL_REPO = _AQUI.parents[1] / "skills" / "rt-chile"
@@ -61,4 +65,25 @@ def u_check() -> ModuleType:
     return _script("u_check")
 
 
-__all__ = ["__version__", "DATA_DIR", "SCRIPTS_DIR", "leer_csv", "zona", "ventanas", "u_check"]
+def condensacion() -> ModuleType:
+    """Módulo scripts/condensacion.py (condensación superficial e intersticial, Res. Ex. 1802). No toca sys.path."""
+    return _script("condensacion")
+
+
+def soluciones() -> ModuleType:
+    """Módulo scripts/soluciones.py (aislante mínimo y alternativas recalculadas). No toca sys.path."""
+    return _script("soluciones")
+
+
+def esquemas() -> ModuleType:
+    """Módulo scripts/esquemas.py (SVG de sección de capas y de Glaser). No toca sys.path."""
+    return _script("esquemas")
+
+
+def informe() -> ModuleType:
+    """Módulo scripts/informe.py (informe en el orden del MRT). Agrega su carpeta a sys.path al cargarse."""
+    return _script("informe")
+
+
+__all__ = ["__version__", "DATA_DIR", "SCRIPTS_DIR", "leer_csv", "zona", "ventanas", "u_check", "condensacion",
+           "soluciones", "esquemas", "informe"]

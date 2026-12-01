@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "rt-chile"
-version = "1.1.0"
+version = "1.2.0"
 description = "Reglamentación térmica de Chile (DS 15/2024, Art. 4.1.10 OGUC): datos y scripts de la skill rt-chile como paquete Python"
 readme = "README.md"
 requires-python = ">=3.8"

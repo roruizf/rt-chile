@@ -71,25 +71,45 @@ evaluador energético.
    - Si hay plan con capítulo térmico, sus tablas mandan en lo que regulen.
    - Ojo con la cobertura parcial y con las etapas.
 4. **Exigencias A–D** según el uso. Hotel: exento de B, C y D. Salud: exenta solo de D.
-   - A → `references/exigencias-A-envolvente.md` (Tablas 1–6, 10–13; `scripts/u_check.py`, `scripts/ventanas.py`)
-   - B → `references/exigencias-B-condensacion.md` (Res. Ex. 1802; clima en `data/res1802_anexo1_clima.csv`)
+   - A → `references/exigencias-A-envolvente.md` (Tablas 1–6, 10–13; `scripts/u_check.py`, `scripts/ventanas.py`):
+     - A.1–A.4: techumbre, muros, piso ventilado y **puertas** (`u_check.py` con `"elemento": "puerta"`; vía R100 si
+       hay una capa marcada `"aislante": true`).
+     - A.5 **por unidad habitacional** (`ventanas.py --uh`): tabla del plan si la fija, si no OGT, Tabla 3 y Upvm;
+       ventanas en techumbre (`data/ventanas_techumbre_ds15.csv`). Los recintos que no son vivienda dentro de la
+       envolvente quedan exentos (MRT V1.04, Tabla 51).
+     - A.6 sobrecimiento (`u_check.py --sobrecimiento`): Tabla 6/13 o el plan; casa sobre pilotes → no aplica.
+   - B → `references/exigencias-B-condensacion.md` (Res. Ex. 1802; clima en `data/res1802_anexo1_clima.csv`).
+     Cálculo de apoyo con **`scripts/condensacion.py`** (superficial e intersticial, secciones A y B, excepciones
+     num. 1.3; condiciones en `data/res1802_condiciones.csv`). Siempre di que B se acredita con la planilla MINVU
+     «Análisis higrotérmico» o una memoria de cálculo: el script es de apoyo. Si falta μ de una capa, pídelo: no lo
+     inventes.
    - C → `references/exigencias-C-infiltracion.md` (Tablas 7–9, 14–16)
    - D → `references/exigencias-D-ventilacion.md`; en vivienda con plan, también lo que entrega `scripts/pda.py`
 5. **Vías de acreditación** → `references/vias-acreditacion.md`, y `references/loscat.md` +
-   `data/loscat_e14_indice.csv` (vigencias).
+   `data/loscat_e14_indice.csv` (vigencias). Para lo que no cumple, **`scripts/soluciones.py`** da el aislante mínimo
+   y 2–3 alternativas recalculadas, con quién las ejecuta y por qué vía se acreditan (las λ ilustrativas se declaran
+   como supuesto).
 6. **Expediente y firmas** → `references/roles-firmas-expediente.md`. Qué va en el permiso (OGUC 5.1.6 N° 11), qué en
-   la recepción (5.2.6 N° 7) y quién elabora o firma cada documento (`scripts/checklist.py`).
+   la recepción (5.2.6 N° 7) y quién elabora o firma cada documento (`scripts/checklist.py`). Para el recorrido de la
+   envolvente (qué recintos van dentro o fuera) y la estructura del informe, usa `references/recorrido-e-informe.md`
+   (MRT V1.04, Tablas 50–52).
 7. Antes de responder, revisa **`references/trampas.md`**. Si la pregunta trae una premisa errada, corrígela en una
    línea.
 
 ## Informe de un proyecto
 
 Si piden un informe o revisión de un proyecto concreto, arma un YAML con sus datos (formato en
-`examples/proyecto-ejemplo.yaml`; pide lo que falte o déjalo declarado) y corre
-`python scripts/informe.py proyecto.yaml --salida informe.md`. El resultado es un **borrador editable**, con el estado
-de cada verificación, lo que falta y quién elabora cada documento. No lo presentes como memoria de cálculo ni digas que
-el proyecto cumple en su totalidad; las λ las entrega el usuario. En comunas con PDA, completa las ventanas con
-`scripts/pda.py`.
+`examples/proyecto-ejemplo.yaml`; ejemplos completos en `examples/los-coihues.yaml` y `examples/edificio-ejemplo.yaml`;
+pide lo que falte o déjalo declarado) y corre:
+
+- `python scripts/informe.py proyecto.yaml --salida <carpeta>/`: escribe `informe.md` y los esquemas SVG (sección de
+  capas y Glaser) en `<carpeta>/esquemas/`. Se trata como carpeta si es un **directorio existente o una ruta terminada
+  en `/`**; cualquier otra ruta escribe un solo archivo Markdown (por ejemplo `--salida informe.md`).
+
+El informe sigue el formato propuesto del MRT V1.04: portada, descripción con el recorrido de la envolvente,
+metodología, A.1–A.6 (A.5 por UH), B, C, D, soluciones, resumen con supuestos y faltantes, origen de los datos y
+límites. Es un **borrador editable**: no lo presentes como memoria de cálculo ni digas que el proyecto cumple en su
+totalidad. Las λ y μ las entrega el usuario con su fuente; las que no la tienen salen como supuestos.
 
 ## Formato de respuesta
 
@@ -131,14 +151,22 @@ normativo.
 | `references/loscat.md` | Uso del LOSCAT E14 y vigencias |
 | `references/normas-nch.md` | Metadatos de las NCh (sin texto) y edición exigible |
 | `references/trampas.md` | Errores frecuentes y su corrección |
+| `references/recorrido-e-informe.md` | Recorrido de la envolvente (dentro/fuera), recintos no residenciales y estructura del informe (MRT V1.04) |
 | `data/*.csv` | Tablas en formato máquina con su fuente (`data/README.md`) |
 | `scripts/zona.py` | Comuna (+ altitud/meridiano) → zona + PDA |
 | `scripts/pda.py` | Todas las exigencias del PDA/PPA de una comuna (decreto + actos MINVU) |
-| `scripts/u_check.py` | U de un complejo multicapa vs. exigencia |
-| `scripts/ventanas.py` | % de ventanas por orientación / Upvm |
+| `scripts/u_check.py` | U de un complejo multicapa (incluidas puertas) vs. exigencia; vía R100; `--sobrecimiento` (A.6) |
+| `scripts/ventanas.py` | % de ventanas por orientación / Upvm; `--uh` (A.5 por unidad habitacional, con el plan) |
+| `scripts/condensacion.py` | Condensación superficial e intersticial (Res. Ex. 1802), de apoyo a la planilla MINVU |
+| `scripts/soluciones.py` | Aislante mínimo y alternativas recalculadas para lo que no cumple |
+| `scripts/esquemas.py` | SVG de la sección de capas y del diagrama de Glaser |
 | `scripts/checklist.py` | Checklist de exigencias y documentos de un proyecto |
-| `scripts/informe.py` | Borrador de informe de un proyecto (reúne los scripts anteriores) |
+| `scripts/informe.py` | Informe de un proyecto en el orden del MRT (reúne los scripts anteriores); `--salida <carpeta>/` |
+| `data/pda_otras_exigencias.csv` | Otras exigencias de los planes (p. ej. calefacción sin leña), que muestra `scripts/pda.py` |
+| `data/ventanas_techumbre_ds15.csv` | U máx. de ventanas en techumbre (DS 15 num. 1.A.5 y 2.A.5) |
+| `data/res1802_condiciones.csv` | Condiciones de cálculo de condensación (Res. Ex. 1802 num. 1.1–1.3) |
 | `examples/proyecto-ejemplo.yaml` | Formato de los datos de un proyecto |
+| `examples/los-coihues.yaml`, `examples/edificio-ejemplo.yaml` | Ejemplos completos: vivienda sobre pilotes y edificio con varias UH en Temuco |
 
 Los scripts son de apoyo: corren con Python 3 estándar (`python scripts/<x>.py archivo.json`). Sus resultados no
 reemplazan una memoria de cálculo firmada. Escribe los archivos de entrada, salida o temporales en el directorio de
