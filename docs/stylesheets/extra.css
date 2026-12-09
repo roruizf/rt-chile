@@ -24,9 +24,9 @@
   --r2f-ink: #2A2A2D;
   --r2f-ink-2: #55555A;
   --r2f-ink-3: #77777B;
-  --r2f-green: #3F6B4D;
-  --r2f-green-2: #5F8F6B;
-  --r2f-green-soft: #E6EEE7;
+  --r2f-green: #3F3F42;
+  --r2f-green-2: #6B6B70;
+  --r2f-green-soft: #EFEFEC;
   --r2f-amber: #9A6A1E;
   --r2f-amber-soft: #F7F1E6;
 
@@ -39,7 +39,7 @@
   --md-primary-bg-color: var(--r2f-ink);
   --md-primary-bg-color--light: var(--r2f-ink-2);
   --md-accent-fg-color: var(--r2f-green);
-  --md-accent-fg-color--transparent: rgba(63,107,77,.08);
+  --md-accent-fg-color--transparent: rgba(63,63,66,.08);
   --md-typeset-a-color: var(--r2f-green);
   --md-default-fg-color: var(--r2f-ink);
   --md-default-fg-color--light: var(--r2f-ink-2);
@@ -92,9 +92,9 @@ body { -webkit-font-smoothing: antialiased; }
 .md-typeset h3 { font-size: .9rem; line-height: 1.4; margin: 1.9rem 0 .5rem; }
 .md-typeset h4 { font-size: .8rem; margin: 1.5rem 0 .4rem; }
 .md-typeset hr { border-bottom: 1px solid var(--r2f-rule); margin: 2rem 0; }
-.md-typeset a { color: var(--r2f-green); text-decoration: underline; text-decoration-color: rgba(63,107,77,.35); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.md-typeset a { color: var(--r2f-green); text-decoration: underline; text-decoration-color: rgba(63,63,66,.35); text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .md-typeset a:hover { color: var(--r2f-green); text-decoration-color: currentColor; }
-.md-typeset a:visited { color: #4E5E52; }
+.md-typeset a:visited { color: #55555A; }
 .md-typeset .headerlink { color: var(--r2f-rule-strong); text-decoration: none; }
 
 /* ---------- Left nav ---------- */
@@ -129,7 +129,7 @@ body { -webkit-font-smoothing: antialiased; }
 /* ---------- Callouts: full tint box, no side stripe ---------- */
 .md-typeset .admonition, .md-typeset details {
   font-size: .76rem; line-height: 1.65; color: var(--r2f-ink-2);
-  border: 1px solid #D3E0D6; border-radius: 8px; background: var(--r2f-green-soft);
+  border: 1px solid #E2E2DD; border-radius: 8px; background: var(--r2f-green-soft);
   box-shadow: none; padding: .2rem 1rem .1rem; margin: 1.4em 0;
 }
 .md-typeset .admonition-title, .md-typeset summary {

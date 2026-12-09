@@ -4,7 +4,7 @@
 <desc id="rtchile-flujo-desc">La skill revisa el alcance, fija fecha y zona, decide entre el plan de descontaminación y el Art. 4.1.10, y responde con exigencias, vías, expediente y citas.</desc>
 <defs>
 <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#55555A"/></marker>
-<marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#3F6B4D"/></marker>
+<marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#3F3F42"/></marker>
 </defs>
 <rect width="100%" height="100%" fill="#ffffff"/>
 
@@ -20,7 +20,7 @@
 <path d="M752,358 V492 Q752,500 744,500 H404"/>
 <line x1="400" y1="504" x2="400" y2="534" marker-end="url(#arrow)"/>
 </g>
-<line x1="400" y1="588" x2="400" y2="618" stroke="#3F6B4D" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+<line x1="400" y1="588" x2="400" y2="618" stroke="#3F3F42" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
 <circle cx="400" cy="500" r="4" fill="#2A2A2D"/>
 
 <!-- arrow labels -->
@@ -60,7 +60,7 @@
 <text x="400" y="558" text-anchor="middle" font-family="Schibsted Grotesk, sans-serif" font-size="14" font-weight="600" fill="#2A2A2D">Exigencias, vías y expediente</text>
 <text x="400" y="576" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="#55555A">A–D · LOSCAT · permiso y recepción</text>
 
-<rect x="220" y="620" width="360" height="44" rx="20" fill="#E6EEE7" stroke="#3F6B4D" stroke-width="1.4"/>
+<rect x="220" y="620" width="360" height="44" rx="20" fill="#EFEFEC" stroke="#3F3F42" stroke-width="1.4"/>
 <text x="400" y="647" text-anchor="middle" font-family="Schibsted Grotesk, sans-serif" font-size="14" font-weight="600" fill="#2A2A2D">Respuesta con citas y fuentes oficiales</text>
 
 <!-- legend -->
