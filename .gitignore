@@ -4,3 +4,7 @@ sources/private/
 .venv/
 __pycache__/
 evals/results/*.jsonl
+
+# Sitio de documentación (MkDocs)
+.venv-docs/
+site/

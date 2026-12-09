@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 960 744" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="rtchile-flujo-title rtchile-flujo-desc">
+<title id="rtchile-flujo-title">Cómo responde una consulta</title>
+<desc id="rtchile-flujo-desc">La skill revisa el alcance, fija fecha y zona, decide entre el plan de descontaminación y el Art. 4.1.10, y responde con exigencias, vías, expediente y citas.</desc>
+<defs>
+<marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#a9bdd3"/></marker>
+<marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#ffb547"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#0b1a2c"/>
+
+<!-- arrows -->
+<g fill="none" stroke="#a9bdd3" stroke-width="1.2">
+<line x1="400" y1="64" x2="400" y2="86" marker-end="url(#arrow)"/>
+<line x1="520" y1="128" x2="598" y2="128" marker-end="url(#arrow)"/>
+<line x1="400" y1="168" x2="400" y2="206" marker-end="url(#arrow)"/>
+<line x1="400" y1="260" x2="400" y2="290" marker-end="url(#arrow)"/>
+<line x1="540" y1="332" x2="618" y2="332" marker-end="url(#arrow)"/>
+<line x1="400" y1="372" x2="400" y2="410" marker-end="url(#arrow)"/>
+<line x1="400" y1="464" x2="400" y2="496"/>
+<path d="M752,358 V492 Q752,500 744,500 H404"/>
+<line x1="400" y1="504" x2="400" y2="534" marker-end="url(#arrow)"/>
+</g>
+<line x1="400" y1="588" x2="400" y2="618" stroke="#ffb547" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+<circle cx="400" cy="500" r="4" fill="#e3ecf6"/>
+
+<!-- arrow labels -->
+<g font-family="IBM Plex Mono, monospace" font-size="10" font-weight="500" letter-spacing="0.08em" fill="#a9bdd3">
+<rect x="544" y="100" width="32" height="16" fill="#0b1a2c"/><text x="560" y="112" text-anchor="middle">NO</text>
+<rect x="412" y="180" width="28" height="16" fill="#0b1a2c"/><text x="416" y="192">SÍ</text>
+<rect x="564" y="304" width="32" height="16" fill="#0b1a2c"/><text x="580" y="316" text-anchor="middle">SÍ</text>
+<rect x="412" y="384" width="28" height="16" fill="#0b1a2c"/><text x="416" y="396">NO</text>
+</g>
+
+<!-- nodes -->
+<rect x="320" y="24" width="160" height="40" rx="20" fill="#10263e" stroke="#e3ecf6" stroke-width="1.2"/>
+<text x="400" y="49" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="600" fill="#e3ecf6">Consulta</text>
+
+<polygon points="400,88 520,128 400,168 280,128" fill="#10263e" stroke="#e3ecf6" stroke-width="1.2"/>
+<text x="400" y="132" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="#e3ecf6">¿Uso en alcance?</text>
+
+<rect x="600" y="108" width="280" height="40" rx="20" fill="#10263e" stroke="#a9bdd3" stroke-width="1.2" stroke-dasharray="5,4"/>
+<text x="740" y="133" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="#a9bdd3">Avisa y remite a la fuente</text>
+
+<rect x="280" y="208" width="240" height="52" rx="2" fill="#10263e" stroke="#e3ecf6" stroke-width="1.2"/>
+<text x="400" y="230" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="600" fill="#e3ecf6">Fecha de ingreso y zona</text>
+<text x="400" y="248" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="#a9bdd3">DS 15 · comuna · altitud</text>
+
+<polygon points="400,292 540,332 400,372 260,332" fill="#10263e" stroke="#e3ecf6" stroke-width="1.2"/>
+<text x="400" y="336" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="#e3ecf6">¿Vivienda con PDA/PPA?</text>
+
+<rect x="620" y="306" width="264" height="52" rx="2" fill="#10263e" stroke="#e3ecf6" stroke-width="1.2"/>
+<text x="752" y="328" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="600" fill="#e3ecf6">Plan, en lo que regula</text>
+<text x="752" y="346" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="#a9bdd3">+ nota con el valor del 4.1.10</text>
+
+<rect x="280" y="412" width="240" height="52" rx="2" fill="#10263e" stroke="#e3ecf6" stroke-width="1.2"/>
+<text x="400" y="434" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="600" fill="#e3ecf6">Art. 4.1.10 OGUC</text>
+<text x="400" y="452" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="#a9bdd3">tablas por uso</text>
+
+<rect x="260" y="536" width="280" height="52" rx="2" fill="#10263e" stroke="#e3ecf6" stroke-width="1.2"/>
+<text x="400" y="558" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="600" fill="#e3ecf6">Exigencias, vías y expediente</text>
+<text x="400" y="576" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="#a9bdd3">A–D · LOSCAT · permiso y recepción</text>
+
+<rect x="220" y="620" width="360" height="44" rx="20" fill="rgba(255,181,71,0.10)" stroke="#ffb547" stroke-width="1.4"/>
+<text x="400" y="647" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="600" fill="#e3ecf6">Respuesta con citas y fuentes oficiales</text>
+
+<!-- legend -->
+<line x1="40" y1="692" x2="920" y2="692" stroke="rgba(120,175,230,0.2)"/>
+<g font-family="IBM Plex Mono, monospace" font-size="10" fill="#a9bdd3">
+<rect x="40" y="708" width="32" height="16" rx="8" fill="none" stroke="#e3ecf6"/><text x="80" y="720">INICIO / FIN</text>
+<rect x="196" y="708" width="32" height="16" rx="3" fill="none" stroke="#e3ecf6"/><text x="236" y="720">PASO</text>
+<polygon points="312,708 328,716 312,724 296,716" fill="none" stroke="#e3ecf6"/><text x="340" y="720">DECISIÓN</text>
+<rect x="436" y="708" width="32" height="16" rx="8" fill="none" stroke="#a9bdd3" stroke-dasharray="5,4"/><text x="476" y="720">FUERA DE ALCANCE</text>
+</g>
+</svg>

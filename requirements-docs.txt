@@ -1,0 +1,6 @@
+# Sitio de documentación (MkDocs + Material). Instalar en un venv aislado:
+#   uv venv --python 3.12 .venv-docs
+#   uv pip install --python .venv-docs/bin/python -r requirements-docs.txt
+mkdocs==1.6.1
+mkdocs-material==9.8.2
+pymdown-extensions==13.1.2
