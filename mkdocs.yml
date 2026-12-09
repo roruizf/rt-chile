@@ -29,9 +29,7 @@ theme:
     scheme: default
     primary: custom
     accent: custom
-  font:
-    text: IBM Plex Sans
-    code: IBM Plex Mono
+  font: false
 
 extra_css:
   - stylesheets/extra.css
