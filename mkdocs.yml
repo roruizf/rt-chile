@@ -1,0 +1,80 @@
+site_name: rt-chile — Reglamentación Térmica de Chile
+site_url: https://roruizf.github.io/rt-chile/
+site_description: Skill abierta para revisar proyectos según el Art. 4.1.10 de la OGUC (DS 15/2024) y los PDA/PPA.
+site_author: Roberto Ruiz Flores
+repo_url: https://github.com/roruizf/rt-chile
+repo_name: roruizf/rt-chile
+edit_uri: edit/main/docs/
+docs_dir: docs
+
+# Notas internas de verificación de decretos: no se publican en el sitio.
+exclude_docs: |
+  pda-verificacion/
+
+hooks:
+  - mkdocs_hooks.py
+
+theme:
+  name: material
+  language: es
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - search.highlight
+    - search.suggest
+    - content.code.copy
+    - toc.follow
+  palette:
+    scheme: default
+    primary: custom
+    accent: custom
+  font: false
+
+extra_css:
+  - stylesheets/extra.css
+
+plugins:
+  - search:
+      lang: es
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - pymdownx.details
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - toc:
+      permalink: true
+      # Anclas como las de GitHub (minúsculas, conserva tildes) para que los enlaces #... de los docs funcionen.
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
+
+validation:
+  links:
+    anchors: warn
+
+nav:
+  - Inicio: index.md
+  - Empezar:
+      - instalacion.md
+      - guia-de-uso.md
+      - ejemplos.md
+  - Referencia:
+      - manual.md
+      - como-funciona.md
+      - verificaciones.md
+      - contradicciones.md
+      - oraculo-higrotermico.md
+      - cambios-fuentes.md
+  - Mantención:
+      - mantencion.md
+      - COPYRIGHT-POLICY.md
