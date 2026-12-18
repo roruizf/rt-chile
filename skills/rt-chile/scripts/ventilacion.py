@@ -26,6 +26,15 @@ Uso:
    "plan_id": "pda-temuco-ds8-2025"}
   Todo salvo superficie y dormitorios es opcional; lo que falta queda «sin verificar». Un estudio va con 0 dormitorios.
 Salida: JSON. Es una herramienta de apoyo: no reemplaza el informe de tasa que firma el profesional (num. 1.D).
+
+Educación (num. 2.D, NCh 3308:2024, procedimiento de tasa de ventilación 6.2): python ventilacion.py --educacion x.json
+  {"sistema": "zona_unica" | "aire_exterior_100",
+   "recintos": [{"nombre": "Sala 1", "superficie_m2": 56, "personas": 36,
+                 "rp_ls_persona": ..., "ra_ls_m2": ..., "ez": ...,          # de las Tablas 2 y 5 de la norma (visor)
+                 "ventilacion_natural": {"aberturas": "un_lado" | "dos_lados" | "esquina", "altura_cielo_m": 2.6,
+                                         "profundidad_m": 7}}]}
+  Rp, Ra y Ez no vienen en la skill (las tablas no son legibles en la copia de trabajo): sin ellos el recinto queda
+  «pendiente». Ver `references/nch3308.md`.
 """
 from __future__ import annotations
 
@@ -258,14 +267,71 @@ def verificar(d: dict) -> dict:
     }
 
 
+CSV_3308 = "nch3308_2024_ventilacion.csv"
+
+
+def _leer_3308() -> dict:
+    with (DATA / CSV_3308).open(encoding="utf-8") as f:
+        return {r["parametro"]: {"valor": float(r["valor"]), "cita": "NCh 3308:2024 " + r["clausula"]}
+                for r in csv.DictReader(f)}
+
+
+def verificar_educacion(d: dict) -> dict:
+    """Caudal de aire exterior por recinto (Voz) y del sistema (Vot) según la NCh 3308:2024 6.2.1–6.2.3."""
+    t = _leer_3308()
+    sistema = d.get("sistema", "zona_unica")
+    if sistema not in ("zona_unica", "aire_exterior_100"):
+        raise ValueError("sistema: 'zona_unica' o 'aire_exterior_100'. Los sistemas de recirculación de zonas "
+                         "múltiples (6.2.4) requieren el cálculo de eficiencia del sistema y no están implementados.")
+    recintos = d.get("recintos") or []
+    if sistema == "zona_unica" and len(recintos) != 1:
+        raise ValueError("un sistema de zona única abastece un solo recinto o zona (6.2.2)")
+    out, pendientes = [], []
+    factor = {"un_lado": "profundidad_natural_un_lado", "dos_lados": "profundidad_natural_dos_lados",
+              "esquina": "profundidad_natural_esquina"}
+    for r in recintos:
+        x = {"nombre": r.get("nombre", ""), "superficie_m2": float(r["superficie_m2"]), "personas": float(r["personas"])}
+        faltan = [k for k in ("rp_ls_persona", "ra_ls_m2", "ez") if r.get(k) is None]
+        if faltan:
+            x["voz_ls"] = None
+            pendientes.append("{}: falta {} (Tablas 2 y 5 de la NCh 3308:2024, en el visor)".format(
+                x["nombre"] or "recinto", ", ".join(faltan)))
+        else:
+            vbz = float(r["rp_ls_persona"]) * x["personas"] + float(r["ra_ls_m2"]) * x["superficie_m2"]
+            x.update({"vbz_ls": round(vbz, 2), "ez": float(r["ez"]), "voz_ls": round(vbz / float(r["ez"]), 2),
+                      "fuente": "NCh 3308:2024 6.2.1.1 (ec. 1) y 6.2.1.3 (ec. 2)"})
+        vn = r.get("ventilacion_natural")
+        if vn:
+            k = factor.get(vn.get("aberturas"))
+            if k is None:
+                raise ValueError("ventilacion_natural.aberturas: un_lado, dos_lados o esquina")
+            maximo = t[k]["valor"] * float(vn["altura_cielo_m"])
+            x["ventilacion_natural"] = {"profundidad_m": float(vn["profundidad_m"]), "maximo_m": round(maximo, 2),
+                                        "cumple": float(vn["profundidad_m"]) <= maximo + EPS, "fuente": t[k]["cita"]}
+        out.append(x)
+    voz = [x["voz_ls"] for x in out]
+    vot = None if any(v is None for v in voz) else round(sum(voz), 2)
+    return {"norma": "NCh 3308:2024", "sistema": sistema, "recintos": out, "vot_ls": vot,
+            "fuente_vot": "NCh 3308:2024 6.2.2 (ec. 3)" if sistema == "zona_unica" else "NCh 3308:2024 6.2.3 (ec. 4)",
+            "pendientes": pendientes,
+            "advertencias": [
+                "Ventilación natural (6.4.1): la zona debe tener además un sistema mecánico según 6.2, salvo que las "
+                "aberturas queden abiertas durante la ocupación (o permanentemente) o que la zona no tenga equipos de "
+                "calefacción ni refrigeración. El área de las aberturas se dimensiona por flotabilidad (6.4.1.6).",
+                "La tasa vale solo si se cumplen los demás requisitos de la norma (nota de la Tabla 2). Educación se "
+                "acredita con el informe de cumplimiento de la tasa (num. 2.D); salud y hoteles están eximidos."]}
+
+
 def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
+    edu = "--educacion" in argv
+    argv = [a for a in argv if a != "--educacion"]
     if len(argv) != 1:
         print(__doc__)
         return 2
     with open(argv[0], encoding="utf-8") as f:
         d = json.load(f)
-    print(json.dumps(verificar(d), ensure_ascii=False, indent=2))
+    print(json.dumps(verificar_educacion(d) if edu else verificar(d), ensure_ascii=False, indent=2))
     return 0
 
 

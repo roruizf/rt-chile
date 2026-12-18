@@ -1,0 +1,5 @@
+parametro,valor,unidad,fuente,clausula,descripcion
+profundidad_natural_un_lado,2,veces la altura de cielo,nch3308,6.4.1.3,Con aberturas en un solo lado, el área ventilada naturalmente llega hasta esta distancia desde las aberturas
+profundidad_natural_dos_lados,5,veces la altura de cielo,nch3308,6.4.1.4,Con aberturas en dos lados opuestos, distancia máxima entre ellas
+profundidad_natural_esquina,5,veces la altura de cielo,nch3308,6.4.1.5,Con aberturas en dos lados adyacentes, distancia máxima a lo largo de la línea entre sus bordes más alejados
+altura_cielo_promedio_max,6,m,nch3308,6.4.1.1,Con cielo inclinado, la altura se promedia hasta esta distancia desde las aberturas
