@@ -1,0 +1,7 @@
+parametro,valor,unidad,regimen,fuente,celda,descripcion
+redondeo_caudal_total,1,l/s,todos,planilla-ventilacion-nch3309-v31-2018,V1 Cálculo!E29,La planilla redondea hacia arriba el caudal de la vivienda a este múltiplo (la NCh no redondea)
+personas_dormitorio_principal,2,personas,todos,planilla-ventilacion-nch3309-v31,V1 Cálculo!B6,Reparto DITEC: el primer dormitorio recibe el caudal de dos personas (V1 Cálculo!D37 de la versión 2018)
+personas_dormitorio_simple,1,personas,todos,planilla-ventilacion-nch3309-v31,V1 Cálculo!B6,Reparto DITEC: cada dormitorio adicional recibe el caudal de una persona (V1 Cálculo!D38 de la versión 2018)
+abertura_cm2_por_ls,4,cm2 de abertura útil por l/s,todos,planilla-ventilacion-nch3309-v31-2018,V1 Cálculo!C37 y F37,Criterio DITEC: abertura útil mínima del dispositivo de ingreso por cada l/s del recinto (10/2.5 en C37; capacidad = abertura/4 en F37)
+extraccion_bano,10,l/s,continuo,planilla-ventilacion-nch3309-v31-2018,V1 Cálculo!C47,Extracción continua por baño (la Tabla 6 de la NCh 3309:2022 no es legible en la copia de trabajo)
+extraccion_cocina_renovaciones,5,renovaciones por hora del volumen de la cocina,continuo,planilla-ventilacion-nch3309-v31-2018,V1 Cálculo!C46,Extracción continua de la cocina (ídem)

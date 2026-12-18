@@ -1,10 +1,11 @@
 # Exigencia D — Ventilación
 
-Verificado: **2026-11-05**. Fuentes:
+Verificado: **2026-12-18** (NCh 3309:2022 y planillas de ventilación; el resto, 2026-11-05). Fuentes:
 - `ds15-2024` (Art. 4.1.10 num. 1.D y 2.D) y `ditec-lamina-edu-salud-2026-01`.
 - El alcance de las NCh 3308 y 3309 está resumido **en palabras propias**, a partir de las copias de trabajo de
-  NCh 3308:2024 y NCh 3309:2022 (portadas e índice; ediciones en `normas-nch.md`). **No hay texto, tablas, fórmulas
-  ni valores de las normas.** Para tasas y procedimientos, ir al visor https://normastecnicas.minvu.cl/.
+  NCh 3308:2024 y NCh 3309:2022 (ediciones en `normas-nch.md`). **No hay texto ni tablas de las normas.** Lo que
+  exige la NCh 3309:2022 cláusula por cláusula está en `nch3309.md`, y sus valores, en tabla propia con su cláusula, en
+  `data/nch3309_2022_ventilacion.csv`. El texto se lee en el visor https://normastecnicas.minvu.cl/.
 
 ## 1. Quién debe cumplir
 
@@ -43,9 +44,11 @@ pero debe declarar "edición oficial: pendiente" (`normas-nch.md`).
 
 ## 4. Implicancias prácticas (criterio, con supuestos declarados)
 
-- Una vivienda que solo tiene ventanas operables **probablemente no cumple** la NCh 3309:2022, porque la norma pide
-  un componente mecánico en la ventilación general y extracción mecánica local en cocina y baño. Que lo confirme quien
-  firme el informe.
+- Una vivienda que solo tiene ventanas operables **no cumple** la NCh 3309:2022: la norma pide ventilación continua
+  con al menos un componente mecánico (4.1) y extracción mecánica local en cada cocina y baño (5.1).
+- **¿Aireadores obligatorios?** Por la NCh 3309:2022, **no**: pide la tasa y un componente mecánico, no dispositivos
+  de ingreso. Los exigen algunos planes de descontaminación, el estándar DITEC de vivienda industrializada y el
+  criterio de las planillas MINVU. Detalle y condiciones de las entradas del diseño (6.8) en `nch3309.md`.
 - La infiltración (C) se mide **sellando** los dispositivos de ventilación (nota de las Tablas 7 y 14). Hermeticidad
   y ventilación se diseñan juntas: más hermeticidad exige ventilación controlada.
 - **Planilla de ventilación DITEC "Verificación de ventilación NCh 3309 V3.1"**
@@ -54,14 +57,24 @@ pero debe declarar "edición oficial: pendiente" (`normas-nch.md`).
   evalúa según la **NCh 3309:2014** y criterios DITEC. La edición vigente en el visor es la **2022**, y el MRT V1.04
   ya actualizó ventilación a esa edición. **No hay planilla MINVU para la NCh 3309:2022** (verificado 2026-11-05); la V3.1 no sirve por sí sola para acreditar con la edición 2022. Si el usuario
   la usa, advertir el desfase de edición y que la exigencia está en la norma (C28).
+- **`scripts/ventilacion.py`** calcula con la NCh 3309:2022: tasa total (4.1.1–4.1.2), sistema general mecánico
+  (4.1), extracción por demanda (Tabla 5) o continua, cocina abierta (5.1), aberturas operables (6.6) y límite con
+  aparatos de combustión (6.4.2). Además reparte el caudal por recinto seco y da la abertura útil de cada ingreso de
+  aire, con el criterio de la planilla MINVU (reproduce su ejemplo 2018). La extracción continua usa los valores de la
+  planilla 2018, porque la Tabla 6 de la norma no se pudo leer. Sirve para diseñar y como base del informe de tasa; no
+  reemplaza la medición del caudal instalado (4.3) ni la firma del profesional.
+- **Ojo con la copia PDAO de la planilla:** su celda E29 usa 0.015 l/s por m², diez veces menos que la versión 2018
+  y que la NCh 3309:2022 (4.1.1) (C35). Con esa copia el caudal sale bajo (54 m² y 3 dormitorios: 15 l/s en vez de
+  22,1, que la planilla redondea a 23). Si alguien la usó, rehacer el cálculo con `ventilacion.py` o con la versión 2018.
 
 ## 5. Trampas
 
 - Exigir ventilación a **salud** o a **hoteles**: ambos están eximidos.
 - Aplicar la NCh 3309 a un colegio: educación va **solo** por NCh 3308.
 - Creer que la CEV o el LOSCAT acreditan D: no lo hacen.
-- Citar tasas o fórmulas "de memoria": las tasas son de la NCh (©INN). Remitir al visor y, si hace falta un valor
-  puntual, citarlo con su cláusula solo si está verificado en el manifiesto.
+- Citar tasas o fórmulas "de memoria": usar `data/nch3309_2022_ventilacion.csv` (cada valor con su cláusula) o
+  `ventilacion.py`. Lo que no esté ahí se lee en el visor; nunca se inventa.
+- Decir que la norma exige aireadores: no los exige (ver arriba); los piden algunos planes y el criterio DITEC.
 
 ## Fuentes oficiales a revisar
 

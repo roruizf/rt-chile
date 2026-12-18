@@ -1,0 +1,16 @@
+parametro,valor,unidad,fuente,clausula,descripcion
+caudal_por_m2,0.15,l/s por m2 de superficie de la vivienda,nch3309,4.1.1 (ec. 1b),Término de superficie de la tasa de ventilación total
+caudal_por_persona,3.5,l/s por persona,nch3309,4.1.1 (ec. 1b) y 4.1.2,Término de ocupantes; también lo que se suma por cada persona sobre la densidad supuesta
+personas_sobre_dormitorios,1,personas,nch3309,4.1.1 (ec. 1b) y 4.1.2,Ocupantes supuestos = dormitorios + este valor
+dormitorios_min,1,dormitorios,nch3309,4.1.1,El número de dormitorios del cálculo no baja de este valor (estudio = 1)
+extraccion_demanda_cocina_campana,50,l/s,nch3309,5.2.2 (Tabla 5),Cocina con campana con ducto al exterior y control por demanda
+extraccion_demanda_cocina_otro,150,l/s,nch3309,5.2.2 (Tabla 5),Cocina con otro tipo de extractor y control por demanda
+extraccion_demanda_cocina_otro_renovaciones,5,renovaciones por hora del volumen de la cocina,nch3309,5.2.2 (Tabla 5),Alternativa al valor anterior solo en cocina cerrada
+extraccion_demanda_bano,25,l/s,nch3309,5.2.2 (Tabla 5),Baño con control por demanda
+abertura_operable_habitable_pct,4,% del área de piso del recinto,nch3309,6.6.1,Área abierta mínima de las aberturas operables de cada recinto habitable
+abertura_operable_habitable_min,0.5,m2,nch3309,6.6.1,Piso del valor anterior
+abertura_operable_servicio_pct,4,% del área de piso del recinto,nch3309,6.6.2,Área abierta mínima en baños y cuartos de servicio (con excepciones)
+abertura_operable_servicio_min,0.15,m2,nch3309,6.6.2,Piso del valor anterior
+combustion_extraccion_max,0.75,l/s por m2 de espacio ocupable,nch3309,6.4.2,Máximo de extracción neta de los dos extractores mayores con aparatos de combustión atmosféricos o de combustible sólido dentro de la barrera de presión (75 l/s por 100 m2)
+entrada_aire_distancia_min,3,m,nch3309,6.8,Distancia mínima de una entrada de aire del diseño a una fuente de contaminación conocida
+entrada_aire_malla_max,13,mm,nch3309,6.8,Abertura máxima de la malla de una entrada de aire forzado
