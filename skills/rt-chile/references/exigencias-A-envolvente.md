@@ -1,6 +1,6 @@
 # Exigencia A — Transmitancia y resistencia térmica de la envolvente
 
-Verificado: **2026-11-05**. Fuente: `ds15-2024` (Art. 4.1.10 según el DS 15, D.O. 27-05-2024, num. 1.A y 2.A,
+Verificado: **2026-11-05** (método NCh 853 para heterogéneos: 2026-12-18). Fuente: `ds15-2024` (Art. 4.1.10 según el DS 15, D.O. 27-05-2024, num. 1.A y 2.A,
 Tablas 1–6 y 10–13). Las tablas son **valores de un acto público**, transcritos a `data/ds15_t*.csv` y verificados
 así: OCR independiente de las imágenes del D.O., verificación literal contra las láminas DITEC (`ditec-lamina-puertas-ventanas`, Tablas 3
 y 5) y tests de consistencia (Rt ≈ 1/U, R100 = Rt·100). Unidades: U en W/m²K, Rt en m²K/W, R100 = Rt × 100.
@@ -69,6 +69,20 @@ Notas que suelen generar errores:
    851; puertas opacas según NCh 3076/1-2.
 3. **Memoria de Cálculo**. Opacos según NCh 853 y NCh 3117 "según corresponda"; puertas según NCh 3137/1-2. Las
    condiciones de cálculo de Rt y U están en la Res. Ex. 1802 (`res-ex-1802-2025`).
+   **Muros y techos heterogéneos (tabiquería):** la Res. Ex. 1802 (num. 3) remite al método simplificado de la
+   NCh 853:2021 (5.7.2, fuente `nch853`, leída 2026-12-18), resumido en palabras propias:
+   - Rt = promedio de un límite superior (cada sección como camino independiente, en paralelo) y uno inferior (cada
+     capa con la conductancia ponderada de sus materiales). Válido si el error máximo es ≤ 20 % (límite superior
+     ≤ 1,5 veces el inferior); si no, método detallado (NCh 853 4.3) o vía R100.
+   - **No vale si un metal puentea el aislante** (perfiles de acero entre la lana, tipo metalcon): ahí no se usa el
+     método simplificado; se acredita por método detallado, ensayo NCh 851, solución LOSCAT o R100.
+   - Las fijaciones metálicas que atraviesan el aislante exigen una corrección (Anexo F.3).
+   - Revestimiento sobre cámara **muy ventilada** (aberturas ≥ 1 500 mm² por metro): sus capas no se cuentan y la
+     resistencia superficial exterior es la del aire en reposo (5.9.4). Cámara no ventilada: R de la tabla de la
+     norma (5.9.2), entregada como dato de la capa.
+   - La NCh 853 advierte que este método no sirve para temperaturas superficiales: la condensación se calcula por
+     secciones A y B (Res. Ex. 1802 num. 1; `exigencias-B-condensacion.md`).
+   `u_check.py` aplica todo esto: marque `"metal": true`, `"exterior_ventilado": true` o `"fijaciones_metalicas": true`.
 4. **Solución LOSCAT** vigente (`loscat-e14`). Ojo con la vigencia: la mayoría vence en diciembre de 2026
    (`docs/cambios-fuentes.md`).
 

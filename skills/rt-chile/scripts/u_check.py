@@ -16,6 +16,17 @@ Uso:
       {"fraccion": 0.15, "capas": [...misma cantidad de capas, en el mismo orden...]}]}
 Una capa con "e_m": 0 vale R = 0 (no exige λ); sirve para alinear secciones. Con "zona" y una capa marcada
 "aislante": true se agrega la vía R100 (Tabla 2 o 11): R100 del aislante = suma de R de las capas aislantes × 100.
+
+Condiciones de la NCh 853:2021 (fuente `nch853`, leída el 2026-12-18) que el cálculo aplica:
+- 5.7.2.1: el método simplificado no vale si el límite superior supera 1,5 veces el inferior (equivale al error de
+  20 % de la Res. Ex. 1802) ni si un **metal puentea una capa aislante** (p. ej. perfiles de acero galvanizado entre la
+  lana). Marque esas capas con "metal": true (también se detecta λ >= 10 W/mK, criterio propio); el resultado queda
+  "calculo_valido": false y hay que acreditar por el método detallado, ensayo, LOSCAT o R100.
+- 5.7.2.1 y Anexo F.3: las fijaciones metálicas que atraviesan el aislante exigen una corrección que este cálculo no
+  hace: declare "fijaciones_metalicas": true y se avisa.
+- 5.9.4: un revestimiento exterior sobre cámara muy ventilada no se cuenta. Marque esas capas (las más exteriores, al
+  final de la lista) con "exterior_ventilado": true: se descartan y la resistencia superficial exterior pasa a ser la
+  del aire en reposo (igual a Rsi).
 """
 from __future__ import annotations
 
@@ -26,6 +37,7 @@ import sys
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parents[1] / "data"
+LAMBDA_METAL = 10.0  # W/mK: sobre este valor una capa se trata como metal (criterio propio; acero ~50, aluminio ~160+)
 ELEMENTO_RS = {"techumbre": "techo", "muro": "muro", "piso_ventilado": "piso_ventilado", "puerta": "muro"}
 COLUMNA = {"puerta": "puerta_opaca"}  # columna de las Tablas 1 y 10
 AVISO_PUERTA_RS = ("Puerta: el Anexo 2 de la Res. Ex. 1802 no trae fila de puertas; se usan Rsi/Rse de muro "
@@ -91,10 +103,51 @@ def _paralelo(fr: list[float], rs: list[float]) -> float:
     return 1 / sum(f / r for f, r in zip(fr, rs))
 
 
+def _es_metal(c: dict) -> bool:
+    if c.get("metal"):
+        return True
+    try:
+        return float(c.get("lambda", 0)) >= LAMBDA_METAL
+    except (TypeError, ValueError):
+        return False
+
+
+def _es_aislante(c: dict) -> bool:
+    return bool(c.get("aislante"))
+
+
+def _sin_ventilado(secs: list) -> tuple:
+    """Descarta las capas exterior_ventilado (las últimas de cada sección; NCh 853:2021 5.9.4)."""
+    out, hubo = [], False
+    for s in secs:
+        capas = list(s["capas"])
+        vent = [i for i, c in enumerate(capas) if c.get("exterior_ventilado")]
+        if vent:
+            if vent != list(range(len(capas) - len(vent), len(capas))):
+                raise ValueError("las capas exterior_ventilado deben ser las más exteriores (al final de la lista)")
+            capas = capas[:len(capas) - len(vent)]
+            hubo = True
+        out.append(dict(s, capas=capas))
+    return out, hubo
+
+
+def puenteo_metalico(secs: list) -> list:
+    """Capas (índice desde 0, de interior a exterior) donde un metal en una sección reemplaza aislante en otra."""
+    n = len(secs[0]["capas"]) if secs else 0
+    out = []
+    for i in range(n):
+        capas = [s["capas"][i] for s in secs]
+        if any(_es_metal(c) for c in capas) and any(_es_aislante(c) for c in capas):
+            out.append(i)
+    return out
+
+
 def calcular(p: dict) -> dict:
     elemento = p["elemento"]
     rsi, rse = _rs()[ELEMENTO_RS[elemento]]
-    secs = p["secciones"]
+    secs, ventilado = _sin_ventilado(p["secciones"])
+    if ventilado:
+        rse = rsi  # NCh 853:2021 5.9.4: resistencia superficial exterior de aire en reposo
     fr = [float(s["fraccion"]) for s in secs]
     if abs(sum(fr) - 1) > 1e-6:
         raise ValueError(f"las fracciones deben sumar 1 (suman {sum(fr)})")
@@ -119,7 +172,22 @@ def calcular(p: dict) -> dict:
            "capas": [[_capa_salida(c) for c in s["capas"]] for s in secs]}
     if elemento == "puerta":
         out["avisos"] += [AVISO_PUERTA_RS, AVISO_PUERTA_VIAS]
-    if not out["calculo_valido"]:
+    if ventilado:
+        out["exterior_ventilado"] = True
+        out["avisos"].append("Revestimiento sobre cámara muy ventilada: no se cuentan esas capas y Rse = Rsi (aire en "
+                             "reposo), NCh 853:2021 5.9.4. Si la cámara no es muy ventilada (aberturas < 1 500 mm² por "
+                             "metro), no marque exterior_ventilado.")
+    metal = puenteo_metalico(secs) if len(secs) > 1 else []
+    if metal:
+        out["puenteo_metalico_capas"] = [i + 1 for i in metal]
+        out["calculo_valido"] = False
+        out["avisos"].append("Aislante puenteado por metal (capa {}): el método simplificado de la NCh 853:2021 no es "
+                             "aplicable (5.7.2.1). Acreditar con el método detallado (NCh 853 4.3), ensayo (NCh 851), "
+                             "solución LOSCAT o R100 del aislante.".format(", ".join(str(i + 1) for i in metal)))
+    if p.get("fijaciones_metalicas"):
+        out["avisos"].append("Fijaciones metálicas que atraviesan el aislante: falta la corrección de la NCh 853:2021 "
+                             "Anexo F.3; el U calculado queda por debajo del real.")
+    if not out["calculo_valido"] and not metal:
         out["avisos"].append("Error relativo > 20 %: usar el método detallado de la NCh 853 o acreditar por R100 "
                              "(Res. Ex. 1802 num. 3).")
     if "zona" in p:
