@@ -15,7 +15,7 @@ Uso:
 con claves opcionales: direccion, propietario, arquitecto, autor_informe, proposito (permiso|recepcion),
 edificacion{descripcion, superficie_util_m2, pisos, viviendas}, planos[{titulo, archivo}],
 recintos[{nombre, tipo, dentro_envolvente, motivo, uh}], elementos[{id, nombre, elemento, capas|secciones|u_declarado,
-acreditacion}] (elemento: muro|techumbre|piso_ventilado|puerta|sobrecimiento), unidades[{id, exposicion_muros_pct,
+acreditacion, nota, superficie_m2}] (cada sección puede llevar `nombre`, que el informe muestra en la tabla de secciones) (elemento: muro|techumbre|piso_ventilado|puerta|sobrecimiento), unidades[{id, exposicion_muros_pct,
 u_muro, orientaciones, ventanas_techumbre}]. La clave vieja `ventanas` equivale a una unidad «UH-1».
 
 Al cargarse agrega su carpeta a sys.path (comportamiento histórico de este script) para importar sus hermanos.
@@ -278,6 +278,52 @@ def _exigencia_u(c: _Ctx, z: dict, el: str) -> tuple[float | None, str]:
     return ucheck.exigencia(el, z["zona"], c.uso), ("DS 15 Tabla 10" if c.uso in ("educacion", "salud") else "DS 15 Tabla 1")
 
 
+def _desc_seccion(s: dict, base: dict) -> str:
+    """Name of a section: its own `nombre`, or the layers where it differs from the main section."""
+    if s.get("nombre"):
+        return s["nombre"]
+    if s is base:
+        return "sección principal: " + ", ".join(c.get("nombre", "capa") for c in s["capas"] if c.get("aislante")) if any(
+            c.get("aislante") for c in s["capas"]) else "sección principal"
+    dif = [c.get("nombre", "capa") for c, b in zip(s["capas"], base["capas"]) if c.get("nombre") != b.get("nombre")]
+    return "cambia: " + ", ".join(dif) if dif else "igual a la principal"
+
+
+def _tabla_capas(calc: dict, secs: list[dict]) -> list[str]:
+    """Layers, and for a heterogeneous element the table of sections and the two bounds of Rt (Res. Ex. 1802 num. 3)."""
+    rs = calc["Rsi"] + calc["Rse"]
+    cab = (f"Capas de interior a exterior (Rsi {_num(calc['Rsi'])}, Rse {_num(calc['Rse'])}; Res. Ex. 1802 Anexo 2; "
+           f"método simplificado propio de `u_check.py`)")
+    fila = lambda cp: (f"| {cp.get('nombre', '—')} | {_num(cp['e_m'] * 1000 if cp.get('e_m') is not None else None)} | "
+                       f"{_num(cp.get('lambda'), 4)} | {_num(_r_capa(cp))} | {cp.get('fuente', 'sin fuente')} |")
+    head = ["| Capa | e (mm) | λ (W/mK) | R (m²K/W) | Fuente del dato |", "|---|---:|---:|---:|---|"]
+    if len(secs) == 1:
+        return [cab + f"; Rt {_num(calc['Rt'])} m²K/W", "", *head, *[fila(cp) for cp in secs[0]["capas"]], ""]
+    base = max(secs, key=lambda x: float(x["fraccion"]))
+    out = [cab + ".", "", "Elemento heterogéneo: cada capa que tiene madera u otro material entre el aislante abre otro camino "
+           "para el calor. Cada combinación es una **sección**, con la fracción de la superficie que ocupa.", "",
+           "Capas de la sección principal:", "", *head, *[fila(cp) for cp in base["capas"]], ""]
+    otras = {}
+    for s in secs:
+        for cp, b in zip(s["capas"], base["capas"]):
+            if cp.get("nombre") != b.get("nombre"):
+                otras[cp.get("nombre")] = cp
+    if otras:
+        out += ["Capas que reemplazan a las de la sección principal en las demás secciones:", "", *head,
+                *[fila(cp) for cp in otras.values()], ""]
+    out += ["| Sección | Qué cruza el calor | Fracción | Rt (m²K/W) | U (W/m²K) |", "|---:|---|---:|---:|---:|"]
+    for k, s in enumerate(secs, start=1):
+        rt = rs + sum(_r_capa(cp) or 0 for cp in s["capas"])
+        out.append(f"| {k} | {_desc_seccion(s, base)} | {_num(float(s['fraccion']) * 100, 2)} % | {_num(rt)} | {_num(1 / rt)} |")
+    out += ["", f"Cálculo ponderado (Res. Ex. 1802 num. 3; no es un promedio simple de las U):", "",
+            f"- Límite superior de Rt, caminos en paralelo: 1 / Σ (fracción / Rt de la sección) = **{_num(calc['limite_superior_Rt'])}** m²K/W.",
+            f"- Límite inferior de Rt, capa por capa: cada capa con la conductancia ponderada de sus materiales, más Rsi y Rse = "
+            f"**{_num(calc['limite_inferior_Rt'])}** m²K/W.",
+            f"- Rt = promedio de los dos límites = **{_num(calc['Rt'])}** m²K/W; error relativo {_num(calc['error_relativo'] * 100, 1)} % "
+            f"(máximo 20 %). U = 1 / Rt = **{_num(calc['U'])}** W/m²K.", ""]
+    return out
+
+
 def _seccion_a(c: _Ctx, z: dict) -> list[str]:
     elementos = _elementos(c)
     plan_id = (_planes_envolvente(z, c.uso) or [{}])[0].get("plan_id")
@@ -300,16 +346,16 @@ def _seccion_a(c: _Ctx, z: dict) -> list[str]:
             for k, s in enumerate(secs, start=1):
                 for j, cp in enumerate(s["capas"], start=1):
                     if not cp.get("fuente"):
-                        c.supuestos.append(f"{nombre}: λ o R sin fuente declarada en {cp.get('nombre', 'capa')} (capa {j}"
-                                           + (f", sección {k}" if len(secs) > 1 else "") + "); reemplazar por ficha técnica, NCh 853 "
-                                           "(visor oficial) o ensayo.")
+                        txt = (f"{nombre}: λ o R sin fuente declarada en {cp.get('nombre', 'capa')} (capa {j}); reemplazar por "
+                               "ficha técnica, NCh 853 (visor oficial) o ensayo.")
+                        if txt not in c.supuestos:
+                            c.supuestos.append(txt)
                     c.origen.append((f"λ/R de «{cp.get('nombre', 'capa')}» ({nombre})", cp.get("fuente") or "sin fuente (supuesto)"))
-            filas = [f"| {cp.get('nombre', '—')} | {_num(cp['e_m'] * 1000 if cp.get('e_m') is not None else None)} | "
-                     f"{_num(cp.get('lambda'), 4)} | {_num(_r_capa(cp))} | {cp.get('fuente', 'sin fuente')} |"
-                     for s in secs for cp in s["capas"]]
-            bloque += [f"Capas de interior a exterior (Rsi {_num(calc['Rsi'])}, Rse {_num(calc['Rse'])}; Res. Ex. 1802 Anexo 2; "
-                       f"Rt {_num(calc['Rt'])} m²K/W; método simplificado propio de `u_check.py`)", "",
-                       "| Capa | e (mm) | λ (W/mK) | R (m²K/W) | Fuente del dato |", "|---|---:|---:|---:|---|", *filas, ""]
+            if e.get("superficie_m2"):
+                bloque += [f"Superficie: {_num(float(e['superficie_m2']), 1)} m².", ""]
+            if e.get("nota"):
+                bloque += [e["nota"], ""]
+            bloque += _tabla_capas(calc, secs)
             if "R100_exigido" in calc:
                 bloque.append(f"Vía R100: aislante {_num(calc['R100_aislante'])} frente a {_num(calc['R100_exigido'])} "
                               f"({calc['fuente_r100']}): {_estado(calc['cumple_r100'])}.")

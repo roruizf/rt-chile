@@ -2,6 +2,15 @@
 
 Versionado semántico. Criterios en [docs/mantencion.md](docs/mantencion.md).
 
+## [Sin publicar]
+
+### Cambiado
+
+- `informe.py`: en elementos heterogéneos muestra las capas de la sección principal, las capas que la reemplazan, una
+  tabla por sección (nombre, fracción, Rt y U) y el cálculo ponderado con los límites superior e inferior (Res. Ex.
+  1802 num. 3). Claves opcionales `nombre` (sección), `nota` y `superficie_m2` (elemento). Los supuestos de una capa
+  sin fuente ya no se repiten por sección. Sin cambios en los resultados. Detalle en `ROADMAP.md` R1.
+
 ## [1.2.0] — 2026-11-30
 
 Motor de cálculo de la envolvente e informe en el orden del formato del MRT V1.04. **Los datos normativos existentes no
