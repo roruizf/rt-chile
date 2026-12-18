@@ -24,6 +24,15 @@ opcional), μ infinito = 1·10^6; clima exterior del Anexo 1 por comuna (zona.py
 hidrófuga (`"excluir_intersticial": true`) → fuera del cálculo intersticial; (4) sección de puente térmico puntual
 (`"puntual": true`) con fracción <= 0,10 → exceptuada.
 
+Además, según la NCh 1973:2014 (fuente `nch1973`, leída el 2026-12-18), sin cambiar el resultado A/B de la planilla:
+- 5.1 y 6.1 (texto chileno): el cálculo vale para **todas** las secciones. Se calculan todas las no exceptuadas en
+  "todas_las_secciones" y "riesgo_todas_secciones"; si una sección intermedia condensa y A/B no, se avisa.
+- 6.4.1: capas con R > 0,25 se dividen en subcapas imaginarias de R <= 0,25 ("riesgo_subcapas"), para no pasar por
+  alto condensación dentro de un aislante grueso.
+- Res. Ex. 1802 Anexo 2: "mobiliario": true usa Rsi 0,25 en la condensación superficial (opción de la resolución).
+- Cámara muy ventilada: se descartan las capas exteriores (excepción 2); se mantiene Rse 0,04 del Anexo 2, del lado
+  seguro frente a la Rse = Rsi de la NCh 1973 6.4.2.
+
 Entrada: las capas de cada sección van del INTERIOR al EXTERIOR, cada una con e_m y lambda (o R) y, para el cálculo
 intersticial, "mu" o "sd_m" (μ nunca se supone: si falta, el resultado intersticial es null y se nombra la capa).
 
@@ -66,6 +75,11 @@ def _rs(elemento: str) -> tuple[float, float]:
     with (DATA / "res1802_anexo2_rs.csv").open(encoding="utf-8") as f:
         rs = {r["elemento"]: (float(r["rsi_m2k_w"]), float(r["rse_m2k_w"])) for r in csv.DictReader(f)}
     return rs[ELEMENTO_RS[elemento]]
+
+
+def _rs_mobiliario() -> float:
+    with (DATA / "res1802_anexo2_rs.csv").open(encoding="utf-8") as f:
+        return next(float(r["rsi_m2k_w"]) for r in csv.DictReader(f) if r["elemento"].startswith("mobiliario"))
 
 
 def psat(theta: float) -> float:
@@ -161,11 +175,36 @@ def _intersticial(capas_ie: list[dict], rsi: float, rse: float, ti: float, te: f
         interfaces.append({"posicion": n, "capa": c.get("nombre", f"capa {n}"), "theta": th, "psat": ps, "pv": pv,
                            "condensa": pv >= ps})
     return {"interfaces": interfaces, "riesgo": any(i["condensa"] for i in interfaces), "exceptuado": False,
+            "riesgo_subcapas": _riesgo_subcapas(ext, sds, rsi, rse, ti, te, pi, pe),
             "orden": "posicion 1 = cara interior de la capa más exterior; la última es la superficie interior"}
 
 
+R_SUBCAPA = 0.25  # NCh 1973:2014 6.4.1: R máximo de cada subcapa imaginaria
+
+
+def _riesgo_subcapas(ext: list, sds: list, rsi: float, rse: float, ti: float, te: float, pi: float, pe: float) -> dict:
+    """Glaser con las capas de R > 0,25 divididas en subcapas iguales de R <= 0,25 (NCh 1973 6.4.1)."""
+    rt = rsi + rse + sum(_r(c) for c in ext)
+    sdt = sum(sds)
+    r_acc, sd_acc, capas = rse, 0.0, []
+    for c, sd in zip(ext, sds):
+        r = _r(c)
+        n = max(1, int(math_ceil(r / R_SUBCAPA)))
+        for k in range(n):
+            r_acc += r / n
+            sd_acc += sd / n
+            if pe + sd_acc * (pi - pe) / sdt >= psat(te + r_acc * (ti - te) / rt) and k < n - 1:
+                capas.append(c.get("nombre", ""))
+    capas = sorted(set(capas))
+    return {"riesgo": bool(capas), "capas_con_condensacion_interna": capas}
+
+
+def math_ceil(x: float) -> int:
+    return int(math.ceil(x - 1e-12))
+
+
 def calcular(elemento: dict, comuna: str | None = None, zona: str | None = None, clima: dict | None = None,
-             uso: str = "residencial", moho: bool = False) -> dict:
+             uso: str = "residencial", moho: bool = False, mobiliario: bool = False) -> dict:
     tipo = elemento["elemento"]
     faltantes: list[str] = []
     avisos: list[str] = [AVISO_PLANILLA]
@@ -190,6 +229,10 @@ def calcular(elemento: dict, comuna: str | None = None, zona: str | None = None,
     cl = _clima(comuna, zona, clima, faltantes, avisos)
     out["clima"] = cl
     rsi, rse = _rs(tipo)
+    rsi_sup = rsi
+    if mobiliario or elemento.get("mobiliario"):
+        rsi_sup = _rs_mobiliario()
+        avisos.append("Condensación superficial con Rsi {} por mobiliario (Res. Ex. 1802 Anexo 2, opcional).".format(rsi_sup))
     # excepción 2: revestimiento exterior con cámara de aire
     secs = []
     for s in elemento["secciones"]:
@@ -234,7 +277,7 @@ def calcular(elemento: dict, comuna: str | None = None, zona: str | None = None,
         s = secs[i]
         rt = rt_sec[i]
         sec = {"indice": i + 1, "fraccion": float(s.get("fraccion", 1)), "Rt": rt, "U": 1 / rt,
-               "superficial": _superficial(rt, rsi, ti, te, pi, phi_crit), "intersticial": None}
+               "superficial": _superficial(rt, rsi_sup, ti, te, pi, phi_crit), "intersticial": None}
         riesgos.append(sec["superficial"]["riesgo"])
         capas = s["capas"]
         if capas and _mu_infinito(capas[0], mu_inf):
@@ -258,6 +301,33 @@ def calcular(elemento: dict, comuna: str | None = None, zona: str | None = None,
         out["secciones"][letra] = sec
     out["clima"] = dict(cl, pv_ext=pe)
     out["riesgo"] = True if any(r is True for r in riesgos) else (None if any(r is None for r in riesgos) else False)
+    # NCh 1973 5.1 y 6.1: todas las secciones no exceptuadas
+    todas = []
+    for i in validas:
+        s = secs[i]
+        sup = _superficial(rt_sec[i], rsi_sup, ti, te, pi, phi_crit)
+        inter = None
+        if s["capas"] and _mu_infinito(s["capas"][0], mu_inf):
+            inter = {"riesgo": None, "exceptuado": True, "riesgo_subcapas": {"riesgo": False}}
+        else:
+            capas_i = s["capas"]
+            if tipo == "techumbre":
+                capas_i = [c for c in capas_i if not c.get("excluir_intersticial")]
+            inter = _intersticial(capas_i, rsi, rse, ti, te, pi, pe, mu_inf, [], str(i + 1))
+        todas.append({"indice": i + 1, "fraccion": float(s.get("fraccion", 1)), "Rt": rt_sec[i],
+                      "riesgo_superficial": sup["riesgo"],
+                      "riesgo_intersticial": None if inter is None else inter["riesgo"],
+                      "riesgo_subcapas": None if inter is None else inter["riesgo_subcapas"]["riesgo"]})
+    out["todas_las_secciones"] = todas
+    vals = [t["riesgo_superficial"] for t in todas] + [t["riesgo_intersticial"] for t in todas]
+    out["riesgo_todas_secciones"] = True if any(v is True for v in vals) else (
+        None if any(v is None for v in vals) else False)
+    if out["riesgo_todas_secciones"] is True and out["riesgo"] is False:
+        avisos.append("Una sección distinta de A y B tiene riesgo: la NCh 1973 (5.1 y 6.1) pide que cumplan todas las "
+                      "secciones. Revisar esa sección.")
+    if any(t["riesgo_subcapas"] for t in todas):
+        avisos.append("Con las capas gruesas divididas en subcapas de R <= 0,25 (NCh 1973 6.4.1) aparece condensación "
+                      "dentro de una capa: revisar la barrera de vapor o la posición del aislante.")
     return out
 
 
@@ -265,4 +335,5 @@ if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if a != "--moho"]
     e = json.loads(Path(args[0]).read_text(encoding="utf-8"))
     print(json.dumps(calcular(e["elemento"], e.get("comuna"), e.get("zona"), e.get("clima"), e.get("uso", "residencial"),
-                              "--moho" in sys.argv[1:] or bool(e.get("moho"))), ensure_ascii=False, indent=2))
+                              "--moho" in sys.argv[1:] or bool(e.get("moho")), bool(e.get("mobiliario"))),
+                     ensure_ascii=False, indent=2))

@@ -1,6 +1,6 @@
 # Exigencia B — Condensación superficial e intersticial
 
-Verificado: **2026-11-05**. Fuentes: `ds15-2024` (num. 1.B y 2.B) y `res-ex-1802-2025` (Res. Ex. N°1802 MINVU,
+Verificado: **2026-11-05** (NCh 1973: 2026-12-18). Fuentes: `ds15-2024` (num. 1.B y 2.B) y `res-ex-1802-2025` (Res. Ex. N°1802 MINVU,
 26-11-2025: condiciones de cálculo). La Res. Ex. 1802 es un PDF escaneado: se leyó por OCR y se revisaron las
 imágenes de las pp. 1–3, 11 y 12. Este archivo **no reproduce la NCh 1973**: describe el método en palabras propias y
 remite al visor `normastecnicas.minvu.cl`.
@@ -40,6 +40,22 @@ remite al visor `normastecnicas.minvu.cl`.
 | Muro | Horizontal | 0,13 | 0,04 |
 | Piso ventilado | Descendente | 0,17 | 0,04 |
 | Mobiliario (opcional, cualquier elemento) | Todas | 0,25 | 0,04 |
+
+### Lo que agrega la NCh 1973:2014 (fuente `nch1973`, leída 2026-12-18; resumen propio)
+
+- **Todas las secciones:** el texto chileno de la norma pide que el resultado lo cumplan todas las secciones del
+  sistema constructivo, no solo A y B. Una sección intermedia (por ejemplo, un tramo sin barrera de vapor o con otra
+  secuencia de capas) puede condensar aunque A y B no. `condensacion.py` las calcula todas
+  (`riesgo_todas_secciones`) y avisa si alguna falla.
+- **Capas gruesas:** se recomienda dividir cada capa con R > 0,25 en subcapas de R ≤ 0,25 para detectar condensación
+  dentro de un aislante grueso (`riesgo_subcapas`).
+- **Cámara bien ventilada:** las capas entre la cámara y el exterior no se cuentan. La norma usa además Rse igual a la
+  Rsi; la skill mantiene la Rse 0,04 del Anexo 2 (del lado seguro).
+- **μ "infinito":** la norma propone 100 000; manda la Res. Ex. 1802 con 1×10⁶.
+- **Momento único vs. 12 meses:** la norma calcula mes a mes la acumulación y el secado; la Res. Ex. 1802 fija un
+  momento del año, y eso es lo que se acredita. La norma no está pensada para elementos con flujo de aire a través ni
+  con lluvia absorbida.
+- **Mobiliario:** con `"mobiliario": true` la condensación superficial usa Rsi 0,25 (opción del Anexo 2).
 
 ### Excepciones (num. 1.3)
 
