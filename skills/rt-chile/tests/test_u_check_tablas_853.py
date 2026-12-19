@@ -72,3 +72,25 @@ def test_condensacion_acepta_camara_sin_r():
         {"nombre": "OSB", "e_m": 0.011, "lambda": 0.14, "mu": 150}]}]}
     r = c.calcular(el, clima={"t_ext_c": 3.5, "hr_ext_pct": 98})
     assert r["secciones"]["A"]["Rt"] == pytest.approx(0.13 + 0.04 + 0.015 / 0.26 + 2.5 + 0.18 + 0.011 / 0.14, abs=1e-3)
+
+
+def test_espacio_no_calefaccionado_5_10_3():
+    e = {"area_interior_m2": 15, "volumen_m3": 40,
+         "elementos_exteriores": [{"area_m2": 30, "U": 1.5}, {"area_m2": 12}]}  # el segundo toma U = 2
+    ru = u.r_espacio_no_calefaccionado(e)
+    assert ru == pytest.approx(15 / (30 * 1.5 + 12 * 2 + 0.33 * 3 * 40))
+    base = {"elemento": "muro", "secciones": [{"fraccion": 1, "capas": [YESO, LANA]}]}
+    assert u.calcular(dict(base, espacio_no_calefaccionado=e))["Rt"] == pytest.approx(
+        u.calcular(base)["Rt"] + ru, abs=1e-3)
+
+
+def test_tabla_7_coincide_con_res1802_anexo2():
+    import csv
+    with (SKILL / "data" / "res1802_anexo2_rs.csv").open(encoding="utf-8") as f:
+        res = {r["direccion_flujo"]: (float(r["rsi_m2k_w"]), float(r["rse_m2k_w"])) for r in csv.DictReader(f)}
+    nch = {}
+    for r in u._tabla_853():
+        if r["tabla"] == "superficial":
+            nch.setdefault(r["flujo"], {})[r["caso"]] = float(r["r_m2k_w"])
+    for flujo in ("ascendente", "horizontal", "descendente"):
+        assert res[flujo] == (nch[flujo]["rsi"], nch[flujo]["rse"])

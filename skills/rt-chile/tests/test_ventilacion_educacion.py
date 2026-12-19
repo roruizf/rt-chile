@@ -82,3 +82,12 @@ def test_csv_3308_citan_fuente_verificada():
         with (SKILL / "data" / nombre).open(encoding="utf-8") as f:
             filas = list(csv.DictReader(f))
         assert filas and all(r["fuente"] == "nch3308" and r["clausula"][0].isdigit() for r in filas)
+
+
+def test_tabla_2_completa_y_extraccion_sin_caudal():
+    import csv
+    with (SKILL / "data" / v.CSV_3308_TASAS).open(encoding="utf-8") as f:
+        filas = list(csv.DictReader(f))
+    assert len(filas) == 90 and {"animales", "hoteles", "retail", "deportes"} <= {r["grupo"] for r in filas}
+    r = v.verificar_educacion({"recintos": [dict(SALA, extraccion={"categoria": "cabina_pintura"})]})
+    assert r["recintos"][0]["extraccion"]["requerido_ls"] is None

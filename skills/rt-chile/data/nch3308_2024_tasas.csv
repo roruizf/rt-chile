@@ -1,4 +1,19 @@
 categoria,grupo,descripcion,rp_ls_persona,ra_ls_m2,densidad_100m2,clase_aire,os,fuente,clausula
+animales_examen,animales,Sala de examen de animales (consultorio veterinario),5,0.6,20,3,,nch3308,6.2.1.1 Tabla 2
+animales_imagenes,animales,Imágenes de animales (MRI/CT/PET),5,0.9,20,3,,nch3308,6.2.1.1 Tabla 2
+animales_quirofano,animales,Quirófanos de animales,5,0.9,20,3,,nch3308,6.2.1.1 Tabla 2
+animales_recuperacion,animales,Sala de recuperación postoperatoria de animales,5,0.9,20,3,,nch3308,6.2.1.1 Tabla 2
+animales_preparacion,animales,Salas de preparación de animales,5,0.9,20,3,,nch3308,6.2.1.1 Tabla 2
+animales_procedimientos,animales,Sala de procedimientos con animales,5,0.9,20,3,,nch3308,6.2.1.1 Tabla 2
+animales_exfoliante_cirugia,animales,Exfoliante de cirugía animal,5,0.9,20,3,,nch3308,6.2.1.1 Tabla 2
+animales_espera_grandes,animales,Sala de espera de animales grandes,5,0.9,20,3,,nch3308,6.2.1.1 Tabla 2
+animales_necropsia,animales,Necropsia,5,0.9,20,3,,nch3308,6.2.1.1 Tabla 2
+animales_jaulas_estaticas,animales,Sala de jaulas para animales pequeños (jaulas estáticas),5,0.9,20,3,,nch3308,6.2.1.1 Tabla 2
+animales_jaulas_ventiladas,animales,Sala de jaulas para animales pequeños (jaulas ventiladas),5,0.9,20,3,,nch3308,6.2.1.1 Tabla 2
+correccional_espera,correccionales,Reserva/espera,3.8,0.3,50,2,,nch3308,6.2.1.1 Tabla 2
+correccional_celda,correccionales,Celda,2.5,0.6,25,2,,nch3308,6.2.1.1 Tabla 2
+correccional_estar,correccionales,Sala de estar,2.5,0.3,30,1,,nch3308,6.2.1.1 Tabla 2
+correccional_guardia,correccionales,Puestos de guardia,2.5,0.3,15,1,,nch3308,6.2.1.1 Tabla 2
 aula_arte,educacion,Aula de arte,5,0.9,20,2,,nch3308,6.2.1.1 Tabla 2
 aula_5_8,educacion,Aulas (5 a 8 años),5,0.6,25,1,,nch3308,6.2.1.1 Tabla 2
 aula_9_mas,educacion,Aulas (mayores de 9 años),5,0.6,35,1,,nch3308,6.2.1.1 Tabla 2
@@ -7,13 +22,14 @@ guarderia_enfermos,educacion,Guardería para enfermos,5,0.9,25,3,,nch3308,6.2.1.
 guarderia_hasta_4,educacion,Guardería (hasta 4 años),5,0.9,25,2,,nch3308,6.2.1.1 Tabla 2
 aula_lectura,educacion,Aula de lectura,3.8,0.3,65,1,si,nch3308,6.2.1.1 Tabla 2
 sala_conferencias_asientos_fijos,educacion,Sala de conferencias (asientos fijos),3.8,0.3,150,1,si,nch3308,6.2.1.1 Tabla 2
-bibliotecas_educacion,educacion,Bibliotecas (instalaciones educativas),2.5,0.6,10,,,nch3308,6.2.1.1 Tabla 2
+bibliotecas_educacion,educacion,Bibliotecas (instalaciones educativas; sin clase de aire en la tabla),2.5,0.6,10,,,nch3308,6.2.1.1 Tabla 2
 centro_medios,educacion,Centro de medios,5,0.6,25,1,,nch3308,6.2.1.1 Tabla 2
 montaje_multiusos,educacion,Montaje multiusos,3.8,0.3,100,1,si,nch3308,6.2.1.1 Tabla 2
 musica_teatro_danza,educacion,Música/teatro/danza,5,0.3,35,1,si,nch3308,6.2.1.1 Tabla 2
 laboratorio_ciencias,educacion,Laboratorios de ciencia,5,0.9,25,2,,nch3308,6.2.1.1 Tabla 2
 laboratorio_universitario,educacion,Laboratorios universitarios,5,0.9,25,2,,nch3308,6.2.1.1 Tabla 2
 taller_madera_metal,educacion,Taller de madera/metal,5,0.9,20,2,,nch3308,6.2.1.1 Tabla 2
+bar,comidas,Bares y coctelerías,3.8,0.9,100,2,,nch3308,6.2.1.1 Tabla 2
 cafeteria,comidas,Cafetería/comida rápida,3.8,0.9,100,2,,nch3308,6.2.1.1 Tabla 2
 cocina_cocinar,comidas,Cocina (cocinar),3.8,0.6,20,2,,nch3308,6.2.1.1 Tabla 2
 comedor,comidas,Comedores de restaurante,3.8,0.9,70,2,,nch3308,6.2.1.1 Tabla 2
@@ -22,14 +38,51 @@ estacion_cafe,general,Estaciones de café,2.5,0.3,20,1,si,nch3308,6.2.1.1 Tabla 
 sala_reuniones,general,Reunión de conferencia,2.5,0.3,50,1,si,nch3308,6.2.1.1 Tabla 2
 corredores,general,Corredores (solo término por superficie),0,0.3,,1,si,nch3308,6.2.1.1 Tabla 2
 almacen_liquidos,general,Almacenes utilizables para líquidos o geles,2.5,0.6,2,2,,nch3308,6.2.1.1 Tabla 2
+hotel_cuarteles,hoteles,Áreas para dormir en los cuarteles,2.5,0.3,20,1,si,nch3308,6.2.1.1 Tabla 2
+hotel_dormitorio_estar,hoteles,Dormitorio sala de estar,2.5,0.3,10,1,si,nch3308,6.2.1.1 Tabla 2
+lavanderia_central,hoteles,Cuartos de lavado centrales,2.5,0.6,10,2,,nch3308,6.2.1.1 Tabla 2
+lavanderia_vivienda,hoteles,Cuartos de lavado en las unidades de vivienda,2.5,0.6,10,1,,nch3308,6.2.1.1 Tabla 2
+hotel_lobby,hoteles,Lobbies/vestíbulos,3.8,0.3,30,1,si,nch3308,6.2.1.1 Tabla 2
+hotel_multiproposito,hoteles,Montaje multipropósito,2.5,0.3,120,1,si,nch3308,6.2.1.1 Tabla 2
+banco_vestibulo,miscelaneos,Bancos o vestíbulos de bancos,3.8,0.3,15,1,si,nch3308,6.2.1.1 Tabla 2
+boveda_banco,miscelaneos,Bóvedas de banco/caja fuerte,2.5,0.3,5,2,si,nch3308,6.2.1.1 Tabla 2
+sala_computadoras,miscelaneos,Computadora (sin imprimir),2.5,0.3,4,1,si,nch3308,6.2.1.1 Tabla 2
+refrigerados,miscelaneos,Congeladores y espacios refrigerados (bajo 10 °C),5,0,0,2,,nch3308,6.2.1.1 Tabla 2
+fabricacion_sin_peligrosos,miscelaneos,Fabricación donde no se utilizan materiales peligrosos,5,0.9,7,2,,nch3308,6.2.1.1 Tabla 2
+manufactura_peligrosos,miscelaneos,Manufactura con materiales peligrosos (excluye procesos químicos e industriales pesados),5,0.9,7,3,,nch3308,6.2.1.1 Tabla 2
+farmacia_preparacion,miscelaneos,Farmacia (área de preparación),2.5,0.9,10,2,,nch3308,6.2.1.1 Tabla 2
+estudio_fotografico,miscelaneos,Estudios fotográficos,2.5,0.6,10,1,,nch3308,6.2.1.1 Tabla 2
+recepcion_envios,miscelaneos,Recepción del envío,5,0.6,2,2,,nch3308,6.2.1.1 Tabla 2
+embalaje,miscelaneos,Clasificación y embalaje y montaje ligero,3.8,0.6,7,2,,nch3308,6.2.1.1 Tabla 2
+armario_telefonico,miscelaneos,Armarios telefónicos,0,0,,1,,nch3308,6.2.1.1 Tabla 2
+paradero_transporte,miscelaneos,Paraderos de transporte,3.8,0.3,100,1,si,nch3308,6.2.1.1 Tabla 2
+almacenes,miscelaneos,Almacenes (sin densidad en la tabla),5,0.3,,2,,nch3308,6.2.1.1 Tabla 2
 oficina_sala_descanso,oficinas,Salas de descanso (oficinas),2.5,0.6,50,1,,nch3308,6.2.1.1 Tabla 2
 oficina_vestibulo,oficinas,Vestíbulos de la entrada principal,2.5,0.3,10,1,si,nch3308,6.2.1.1 Tabla 2
 almacen_secos,oficinas,Almacenes utilizables para materiales secos,2.5,0.3,2,1,,nch3308,6.2.1.1 Tabla 2
 oficina,oficinas,Espacio de oficina,2.5,0.3,5,1,si,nch3308,6.2.1.1 Tabla 2
 recepcion,oficinas,Áreas de recepción,2.5,0.3,30,1,si,nch3308,6.2.1.1 Tabla 2
+sala_telefono_datos,oficinas,Entrada de teléfono/datos,2.5,0.3,60,1,si,nch3308,6.2.1.1 Tabla 2
 auditorio,reunion,Zona de asientos del auditorio,2.5,0.3,150,1,si,nch3308,6.2.1.1 Tabla 2
+sala_audiencias,reunion,Salas de audiencias,2.5,0.3,70,1,si,nch3308,6.2.1.1 Tabla 2
+camara_legislativa,reunion,Cámaras legislativas,2.5,0.3,50,1,si,nch3308,6.2.1.1 Tabla 2
 biblioteca,reunion,Bibliotecas (espacios públicos de reunión),2.5,0.6,10,1,,nch3308,6.2.1.1 Tabla 2
 vestibulo,reunion,Vestíbulos,2.5,0.3,150,1,si,nch3308,6.2.1.1 Tabla 2
+museo_infantil,reunion,Museos (infantil),3.8,0.6,40,1,,nch3308,6.2.1.1 Tabla 2
+museo_galeria,reunion,Museos/galerías,3.8,0.3,40,1,si,nch3308,6.2.1.1 Tabla 2
+culto_religioso,reunion,Lugares de culto religioso,2.5,0.3,120,1,si,nch3308,6.2.1.1 Tabla 2
+pasillos_comunes_residencial,residencial,Pasillos comunes (solo término por superficie),0,0.3,,1,si,nch3308,6.2.1.1 Tabla 2
+ventas,retail,Ventas (salvo las indicadas aparte),3.8,0.6,15,2,,nch3308,6.2.1.1 Tabla 2
+peluqueria,retail,Peluquería,3.8,0.3,25,2,si,nch3308,6.2.1.1 Tabla 2
+salon_belleza,retail,Salones de belleza y uñas,10,0.6,25,2,,nch3308,6.2.1.1 Tabla 2
+lavanderia_monedas,retail,Lavanderías que funcionan con monedas,3.8,0.6,20,2,,nch3308,6.2.1.1 Tabla 2
+centro_comercial,retail,Zonas comunes del centro comercial,3.8,0.3,40,1,si,nch3308,6.2.1.1 Tabla 2
+tienda_mascotas,retail,Tiendas de mascotas (áreas de animales),3.8,0.9,10,2,,nch3308,6.2.1.1 Tabla 2
+supermercado,retail,Supermercado,3.8,0.3,8,1,si,nch3308,6.2.1.1 Tabla 2
+bolera,deportes,Bolera (asientos),5,0.6,40,1,,nch3308,6.2.1.1 Tabla 2
+discoteca,deportes,Pistas de discoteca/baile,10,0.3,100,2,si,nch3308,6.2.1.1 Tabla 2
+casino,deportes,Casinos de juego,3.8,0.9,120,1,,nch3308,6.2.1.1 Tabla 2
+sala_juegos,deportes,Salas de juego,3.8,0.9,20,1,,nch3308,6.2.1.1 Tabla 2
 gimnasio,deportes,Gimnasio o polideportivo (área de juegos),10,0.9,7,2,,nch3308,6.2.1.1 Tabla 2
 sala_aerobicos,deportes,Club de salud/sala de aeróbicos,10,0.3,40,2,,nch3308,6.2.1.1 Tabla 2
 sala_pesas,deportes,Club de salud/salas de pesas,10,0.3,10,2,,nch3308,6.2.1.1 Tabla 2

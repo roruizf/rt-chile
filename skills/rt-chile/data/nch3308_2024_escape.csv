@@ -1,18 +1,36 @@
 categoria,descripcion,ls_unidad,ls_unidad_alta,ls_m2,notas,clase_aire,fuente,clausula
+animales_imagenes,Imágenes de animales (MRI/CT/PET),,,4.5,,3,nch3308,6.5.1 Tabla 3
+animales_quirofano,Quirófanos de animales,,,15,,3,nch3308,6.5.1 Tabla 3
+animales_recuperacion,Sala de recuperación postoperatoria de animales,,,7.5,,3,nch3308,6.5.1 Tabla 3
+animales_preparacion,Salas de preparación de animales,,,7.5,,3,nch3308,6.5.1 Tabla 3
+animales_procedimientos,Sala de procedimientos con animales,,,11.3,,3,nch3308,6.5.1 Tabla 3
+animales_exfoliante_cirugia,Exfoliante de cirugía animal,,,7.5,,3,nch3308,6.5.1 Tabla 3
+animales_espera_grandes,Sala de espera de animales grandes,,,11.3,,3,nch3308,6.5.1 Tabla 3
+animales_necropsia,Necropsia,,,11.3,,3,nch3308,6.5.1 Tabla 3
+animales_jaulas_estaticas,Sala de jaulas para animales pequeños (jaulas estáticas),,,11.3,,3,nch3308,6.5.1 Tabla 3
+animales_jaulas_ventiladas,Sala de jaulas para animales pequeños (jaulas ventiladas),,,7.5,,3,nch3308,6.5.1 Tabla 3
+estadio,Estadios (la tabla da 0.50 cfm/ft² y no da valor en L/s·m²),,,,B,1,nch3308,6.5.1 Tabla 3
 aula_arte,Aulas de arte,,,3.5,,2,nch3308,6.5.1 Tabla 3
+taller_automoviles,Salas de reparación de automóviles,,,7.5,A,2,nch3308,6.5.1 Tabla 3
+barberia,Barberías,,,2.5,,2,nch3308,6.5.1 Tabla 3
+salon_belleza,Salones de belleza y uñas,,,3.0,,2,nch3308,6.5.1 Tabla 3
+celda_con_inodoro,Celdas con inodoro,,,5.0,,2,nch3308,6.5.1 Tabla 3
+copias_impresion,Copias y salas de impresión,,,2.5,,2,nch3308,6.5.1 Tabla 3
+cuarto_oscuro,Cuartos oscuros,,,5.0,,2,nch3308,6.5.1 Tabla 3
 laboratorio_ciencias,Laboratorios de ciencias de la educación,,,5.0,,2,nch3308,6.5.1 Tabla 3
-taller_carpinteria,Taller de carpintería/aulas,,,2.5,,2,nch3308,6.5.1 Tabla 3
 conserjeria_basura,Armarios de conserjería y cuartos de basura o reciclaje,,,5.0,,3,nch3308,6.5.1 Tabla 3
 cocineta,Cocinetas,,,1.5,,2,nch3308,6.5.1 Tabla 3
 cocina_comercial,Cocinas comerciales,,,3.5,,2,nch3308,6.5.1 Tabla 3
 vestuario_deportivo,Vestuarios para deportistas e industriales y sanitarios de instalaciones de cuidado,,,2.5,,2,nch3308,6.5.1 Tabla 3
 vestuario_otro,Todos los demás vestuarios,,,1.25,,2,nch3308,6.5.1 Tabla 3
 duchas,Duchas (por cabezal; la tasa baja con operación continua),10,25,,G I,2,nch3308,6.5.1 Tabla 3
-copias_impresion,Copias y salas de impresión,,,2.5,,2,nch3308,6.5.1 Tabla 3
-cuarto_oscuro,Cuartos oscuros,,,5.0,,2,nch3308,6.5.1 Tabla 3
-aseo_privado,Aseos privados (de uso individual; la tasa baja con operación continua en horas de uso),12.5,25,,E H,2,nch3308,6.5.1 Tabla 3
-bano_publico,Baños públicos (por inodoro o urinario; la tasa alta si se esperan periodos de uso intenso),25,35,,D H,2,nch3308,6.5.1 Tabla 3
+cabina_pintura,Cabinas de pintura (ver otras normas de escape),,,,F,4,nch3308,6.5.1 Tabla 3
+garaje,Garajes de estacionamiento (sin escape si dos o más lados están abiertos al menos 50 %),,,3.7,C,2,nch3308,6.5.1 Tabla 3
+tienda_mascotas,Tiendas de mascotas (áreas de animales),,,4.5,,2,nch3308,6.5.1 Tabla 3
+sala_maquinas_frigorificas,Salas de máquinas frigoríficas (ver otras normas de escape),,,,F,3,nch3308,6.5.1 Tabla 3
 cocina_residencial,Cocinas residenciales (la tasa baja con operación continua),25,50,,G,2,nch3308,6.5.1 Tabla 3
 trastero_ropa_sucia,Trasteros de ropa sucia,,,5.0,F,3,nch3308,6.5.1 Tabla 3
 almacen_quimicos,Salas de almacenamiento de productos químicos,,,7.5,F,4,nch3308,6.5.1 Tabla 3
-garaje,Garajes de estacionamiento (sin escape si dos o más lados están abiertos al menos 50 %),,,3.7,C,2,nch3308,6.5.1 Tabla 3
+aseo_privado,Aseos privados (de uso individual; la tasa baja con operación continua en horas de uso),12.5,25,,E H,2,nch3308,6.5.1 Tabla 3
+bano_publico,Baños públicos (por inodoro o urinario; la tasa alta si se esperan periodos de uso intenso),25,35,,D H,2,nch3308,6.5.1 Tabla 3
+taller_carpinteria,Taller de carpintería/aulas,,,2.5,,2,nch3308,6.5.1 Tabla 3

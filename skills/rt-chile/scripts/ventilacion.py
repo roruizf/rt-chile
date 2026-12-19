@@ -291,6 +291,11 @@ def _extraccion_edu(x: dict, e: dict, escape: dict) -> dict:
     fila = escape.get(e.get("categoria"))
     if fila is None:
         raise ValueError("extraccion.categoria desconocida: {} (ver {})".format(e.get("categoria"), CSV_3308_ESCAPE))
+    if _num(fila["ls_m2"]) is None and _num(fila["ls_unidad"]) is None:
+        return {"categoria": fila["categoria"], "requerido_ls": None, "clase_aire": fila["clase_aire"],
+                "notas": fila["notas"], "fuente": "NCh 3308:2024 " + fila["clausula"],
+                "aviso": "La Tabla 3 no da caudal para este uso (nota {}): {}".format(
+                    fila["notas"], "rigen otras normas de escape" if "F" in fila["notas"] else fila["descripcion"])}
     if _num(fila["ls_m2"]) is not None:
         q = _num(fila["ls_m2"]) * x["superficie_m2"]
     else:

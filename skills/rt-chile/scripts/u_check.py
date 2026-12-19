@@ -35,6 +35,12 @@ Condiciones de la NCh 853:2021 (fuente `nch853`, leída el 2026-12-18) que el c�
   "entretecho_ventilado": "tejas_sin_fieltro" | "lamina_o_tejas_con_fieltro" | "lamina_con_baja_emisividad" |
   "placas_y_fieltro". Las capas son las del cielo; el entretecho y la cubierta se suman como una capa homogénea y se
   mantiene la Rse.
+- 5.10.3: elemento hacia un espacio no calefaccionado (garaje, bodega, despensa):
+  "espacio_no_calefaccionado": {"area_interior_m2": Ai, "volumen_m3": V, "renovaciones": n (3 por defecto),
+                                "elementos_exteriores": [{"area_m2": A, "U": U (2 por defecto)}, ...]}
+  suma Ru = Ai / (Σ A·U + 0,33·n·V) como capa homogénea; Ai es el área de todos los elementos entre el interior y
+  ese espacio, y los elementos exteriores excluyen el subsuelo. Criterio propio: se mantiene la Rse (como en la
+  Tabla 9, que la excluye de Ru).
 - 5.9.4: un revestimiento exterior sobre cámara muy ventilada no se cuenta. Marque esas capas (las más exteriores, al
   final de la lista) con "exterior_ventilado": true: se descartan y la resistencia superficial exterior pasa a ser la
   del aire en reposo (igual a Rsi).
@@ -135,6 +141,24 @@ def _r_espacio_techo(caso: str) -> float:
             return float(r["r_m2k_w"])
     raise ValueError("entretecho_ventilado: tejas_sin_fieltro, lamina_o_tejas_con_fieltro, lamina_con_baja_emisividad "
                      "o placas_y_fieltro (NCh 853:2021 Tabla 9)")
+
+
+def _valor_853(tabla: str, caso: str) -> float:
+    return next(float(r["r_m2k_w"]) for r in _tabla_853() if r["tabla"] == tabla and r["caso"] == caso)
+
+
+def r_espacio_no_calefaccionado(e: dict) -> float:
+    """Ru de un espacio no calefaccionado adyacente (NCh 853:2021 5.10.3, fórmula 12)."""
+    ai = float(e["area_interior_m2"])
+    v = float(e.get("volumen_m3", 0))
+    n = float(e.get("renovaciones", _valor_853("espacio_no_calefaccionado", "renovaciones_por_defecto")))
+    u_def = _valor_853("espacio_no_calefaccionado", "u_exterior_por_defecto")
+    ext = e.get("elementos_exteriores") or []
+    if ai <= 0 or not ext:
+        raise ValueError("espacio_no_calefaccionado: area_interior_m2 > 0 y elementos_exteriores con area_m2")
+    h = sum(float(x["area_m2"]) * float(x.get("U", u_def)) for x in ext)
+    h += _valor_853("espacio_no_calefaccionado", "capacidad_termica_aire") * n * v
+    return ai / h
 
 
 def _limites_ventilacion() -> tuple:
@@ -243,6 +267,15 @@ def calcular(p: dict) -> dict:
         avisos_853.append("Entretecho ventilado naturalmente sobre cielo aislante plano: se suma R = {} del espacio y "
                           "la cubierta (NCh 853:2021 5.10.2, Tabla 9) y se mantiene la Rse. Si el entretecho tiene "
                           "ventilación mecánica, rige ISO 13789.".format(ru))
+    enc = p.get("espacio_no_calefaccionado")
+    if enc:
+        if entretecho or ventilado:
+            raise ValueError("espacio_no_calefaccionado no se combina con entretecho_ventilado ni exterior_ventilado")
+        ru = round(r_espacio_no_calefaccionado(enc), 4)
+        secs = [dict(s, capas=s["capas"] + [{"nombre": "espacio no calefaccionado (5.10.3)", "R": ru}]) for s in secs]
+        avisos_853.append("Elemento hacia un espacio no calefaccionado: se suma Ru = {} (NCh 853:2021 5.10.3); "
+                          "valores por defecto de la norma si faltan U exteriores (2) o renovaciones (3). Criterio "
+                          "propio: se mantiene la Rse.".format(ru))
     aberturas = p.get("aberturas_camara_mm2")
     rt_nve = None
     if aberturas is not None:

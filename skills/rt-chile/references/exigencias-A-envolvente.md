@@ -83,11 +83,16 @@ Notas que suelen generar errores:
      interpola entre ambos cálculos (5.9.3).
    - Cielo aislante plano bajo cubierta inclinada con entretecho ventilado naturalmente: el entretecho y la cubierta
      se suman como una capa con una R según el tipo de cubierta (5.10.2, Tabla 9), sin la Rse.
+   - Elemento hacia un espacio no calefaccionado (garaje, bodega): ese espacio y sus cerramientos exteriores se
+     suman como una capa Ru que depende de las áreas, las U exteriores y la ventilación del espacio (5.10.3).
+   - Las cámaras de la Tabla 8 deben tener caras de emisividad ≥ 0,8, espesor ≤ 0,3 m y menor que el 10 % de sus
+     otras dimensiones, y no intercambiar aire con el interior (5.9.1); si no, Anexo D o R declarada.
    - La NCh 853 advierte que este método no sirve para temperaturas superficiales: la condensación se calcula por
      secciones A y B (Res. Ex. 1802 num. 1; `exigencias-B-condensacion.md`).
    `u_check.py` aplica todo esto: marque `"metal": true`, `"exterior_ventilado": true` o `"fijaciones_metalicas": true`;
    una capa `{"camara_aire": true, "e_m": …}` sin `R` toma la Tabla 8; `"aberturas_camara_mm2"` aplica 5.9.3 y
-   `"entretecho_ventilado"` la Tabla 9 (valores en `data/nch853_2021_resistencias.csv`).
+   `"entretecho_ventilado"` la Tabla 9 y `"espacio_no_calefaccionado"` 5.10.3 (valores en
+   `data/nch853_2021_resistencias.csv`, que trae también la Tabla 7: coincide con el Anexo 2 de la Res. Ex. 1802).
 4. **Solución LOSCAT** vigente (`loscat-e14`). Ojo con la vigencia: la mayoría vence en diciembre de 2026
    (`docs/cambios-fuentes.md`).
 

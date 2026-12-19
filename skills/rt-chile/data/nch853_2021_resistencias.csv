@@ -32,3 +32,15 @@ espacio_techo,lamina_con_baja_emisividad,,,0.3,nch853,5.10.2 Tabla 9,Como la ant
 espacio_techo,placas_y_fieltro,,,0.3,nch853,5.10.2 Tabla 9,Techo formado por placas y fieltro
 camara_ligeramente_ventilada,limite_inferior,,,500,nch853,5.9.3,Aberturas en mm² por metro (cámara vertical) o por m² (horizontal): hasta este valor la cámara es no ventilada
 camara_ligeramente_ventilada,limite_superior,,,1500,nch853,5.9.3 y 5.9.4,Desde este valor la cámara es muy ventilada; entre ambos se interpola linealmente el Rt
+espacio_no_calefaccionado,u_exterior_por_defecto,,,2,nch853,5.10.3,U (W/m²K) recomendado para los elementos exteriores del espacio no calefaccionado cuando no se conocen
+espacio_no_calefaccionado,renovaciones_por_defecto,,,3,nch853,5.10.3,Renovaciones de aire por hora recomendadas cuando no se conocen
+espacio_no_calefaccionado,capacidad_termica_aire,,,0.33,nch853,5.10.3,Capacidad térmica del aire en Wh/(m³K)
+superficial,rsi,,ascendente,0.10,nch853,5.8 Tabla 7,Resistencia superficial interior convencional (superficies planas en contacto con aire)
+superficial,rsi,,horizontal,0.13,nch853,5.8 Tabla 7,Horizontal vale para flujos a ±30° del plano horizontal
+superficial,rsi,,descendente,0.17,nch853,5.8 Tabla 7,
+superficial,rse,,ascendente,0.04,nch853,5.8 Tabla 7,Resistencia superficial exterior convencional
+superficial,rse,,horizontal,0.04,nch853,5.8 Tabla 7,
+superficial,rse,,descendente,0.04,nch853,5.8 Tabla 7,
+camara_aplicabilidad,emisividad_min,,,0.8,nch853,5.9.1,Las Tablas 8 y la regla de 5.9.2 a 5.9.4 valen para caras de emisividad no menor a este valor (la mayoría de los materiales de obra); si no: Anexo D
+camara_aplicabilidad,espesor_max_mm,,,300,nch853,5.9.1,Espesor máximo de la cámara; con cámaras mayores no se calcula una U única (balance térmico)
+camara_aplicabilidad,espesor_relativo_max,,,0.1,nch853,5.9.1,El espesor debe ser menor que esta fracción de cada una de las otras dos dimensiones de la cámara
