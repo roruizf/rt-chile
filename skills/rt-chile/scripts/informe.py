@@ -17,6 +17,11 @@ edificacion{descripcion, superficie_util_m2, pisos, viviendas}, planos[{titulo, 
 recintos[{nombre, tipo, dentro_envolvente, motivo, uh}], elementos[{id, nombre, elemento, capas|secciones|u_declarado,
 acreditacion, nota, superficie_m2}] (cada sección puede llevar `nombre`, que el informe muestra en la tabla de secciones) (elemento: muro|techumbre|piso_ventilado|puerta|sobrecimiento), unidades[{id, exposicion_muros_pct,
 u_muro, orientaciones, ventanas_techumbre}]. La clave vieja `ventanas` equivale a una unidad «UH-1».
+Un elemento puede llevar además las opciones de `u_check.py` (entretecho_ventilado, espacio_no_calefaccionado,
+aberturas_camara_mm2, huecos_nivel, fijaciones_metalicas, techo_invertido, espesor_variable) y `mobiliario` para la
+condensación; una capa puede dar `material` y `densidad` en vez de λ (Tabla G.1 de la NCh 853).
+`ventilacion{...}`: datos de `ventilacion.py` (vivienda: superficie_util_m2, dormitorios, banos, cocina, …; si falta la
+superficie se usa la de `edificacion`) o, en educación, {sistema, recintos} de `ventilacion.py --educacion`.
 
 Al cargarse agrega su carpeta a sys.path (comportamiento histórico de este script) para importar sus hermanos.
 """
@@ -90,7 +95,10 @@ def u_max_tabla12(zona: str) -> float | None:
 
 
 def _num(v: float | None, dec: int = 3) -> str:
-    return "—" if v is None else f"{v:.{dec}f}".rstrip("0").rstrip(".").replace(".", ",")
+    if v is None:
+        return "—"
+    t = f"{v:.{dec}f}"
+    return (t.rstrip("0").rstrip(".") if "." in t else t).replace(".", ",")  # sin decimales no se recortan ceros
 
 
 def _estado(cumple: bool | None) -> str:
@@ -111,6 +119,14 @@ def _r_capa(c: dict) -> float | None:
     if c.get("e_m") is not None and c.get("lambda"):
         return float(c["e_m"]) / float(c["lambda"]) if float(c["e_m"]) > 0 else 0.0
     return 0.0 if c.get("e_m") == 0 else None
+
+
+OPCIONES_U = ("entretecho_ventilado", "espacio_no_calefaccionado", "aberturas_camara_mm2", "huecos_nivel",
+              "fijaciones_metalicas", "techo_invertido", "espesor_variable")
+
+
+def _fuente_capa(cp: dict) -> str | None:
+    return cp.get("fuente") or cp.get("fuente_lambda") or cp.get("fuente_R")
 
 
 def _archivo(s: str) -> str:
@@ -295,7 +311,7 @@ def _tabla_capas(calc: dict, secs: list[dict]) -> list[str]:
     cab = (f"Capas de interior a exterior (Rsi {_num(calc['Rsi'])}, Rse {_num(calc['Rse'])}; Res. Ex. 1802 Anexo 2; "
            f"método simplificado propio de `u_check.py`)")
     fila = lambda cp: (f"| {cp.get('nombre', '—')} | {_num(cp['e_m'] * 1000 if cp.get('e_m') is not None else None)} | "
-                       f"{_num(cp.get('lambda'), 4)} | {_num(_r_capa(cp))} | {cp.get('fuente', 'sin fuente')} |")
+                       f"{_num(cp.get('lambda'), 4)} | {_num(_r_capa(cp))} | {_fuente_capa(cp) or 'sin fuente'} |")
     head = ["| Capa | e (mm) | λ (W/mK) | R (m²K/W) | Fuente del dato |", "|---|---:|---:|---:|---|"]
     if len(secs) == 1:
         return [cab + f"; Rt {_num(calc['Rt'])} m²K/W", "", *head, *[fila(cp) for cp in secs[0]["capas"]], ""]
@@ -341,21 +357,28 @@ def _seccion_a(c: _Ctx, z: dict) -> list[str]:
             bloque.append(f"U declarado: {_num(u)} W/m²K.")
             c.origen.append((f"U de {nombre}", "declarado en los datos del proyecto" + (f" ({e['acreditacion']})" if e.get("acreditacion") else "")))
         elif secs:
-            calc = ucheck.calcular({"elemento": el, "secciones": secs, "zona": z["zona"], "uso": c.uso})
-            u, avisos = calc["U"], [a for a in calc["avisos"] if "zona PDA" not in a]
+            secs = ucheck.resolver_capas(secs, el)  # λ de la Tabla G.1 y R de cámaras (NCh 853)
+            calc = ucheck.calcular(dict({k: e[k] for k in OPCIONES_U if k in e},
+                                        elemento=el, secciones=secs, zona=z["zona"], uso=c.uso))
+            u, avisos = calc.get("U_corregido", calc["U"]), [a for a in calc["avisos"] if "zona PDA" not in a]
             for k, s in enumerate(secs, start=1):
                 for j, cp in enumerate(s["capas"], start=1):
-                    if not cp.get("fuente"):
+                    if not _fuente_capa(cp):
                         txt = (f"{nombre}: λ o R sin fuente declarada en {cp.get('nombre', 'capa')} (capa {j}); reemplazar por "
                                "ficha técnica, NCh 853 (visor oficial) o ensayo.")
                         if txt not in c.supuestos:
                             c.supuestos.append(txt)
-                    c.origen.append((f"λ/R de «{cp.get('nombre', 'capa')}» ({nombre})", cp.get("fuente") or "sin fuente (supuesto)"))
+                    c.origen.append((f"λ/R de «{cp.get('nombre', 'capa')}» ({nombre})", _fuente_capa(cp) or "sin fuente (supuesto)"))
             if e.get("superficie_m2"):
                 bloque += [f"Superficie: {_num(float(e['superficie_m2']), 1)} m².", ""]
             if e.get("nota"):
                 bloque += [e["nota"], ""]
             bloque += _tabla_capas(calc, secs)
+            if "U_corregido" in calc:
+                bloque.append(f"Correcciones de la NCh 853:2021 Anexo F: ΔU = {_num(calc['delta_U'], 4)} W/m²K "
+                              f"({', '.join(f'{k} {_num(v, 4)}' for k, v in calc['correcciones_anexo_F'].items())}); "
+                              f"U corregido = **{_num(calc['U_corregido'])}** W/m²K.")
+                bloque.append("")
             if "R100_exigido" in calc:
                 bloque.append(f"Vía R100: aislante {_num(calc['R100_aislante'])} frente a {_num(calc['R100_exigido'])} "
                               f"({calc['fuente_r100']}): {_estado(calc['cumple_r100'])}.")
@@ -515,7 +538,7 @@ def _seccion_b(c: _Ctx, z: dict) -> list[str]:
                 out += [f"**{e['_nombre']}**: sin capas declaradas; no se calcula.", ""]
                 continue
             el_dict = {"elemento": el, "secciones": secs}
-            r = cmod.calcular(el_dict, comuna=z["comuna"], zona=z["zona"], uso=c.uso)
+            r = cmod.calcular(el_dict, comuna=z["comuna"], zona=z["zona"], uso=c.uso, mobiliario=bool(e.get("mobiliario")))
             for f in r["faltantes"]:
                 c.faltantes.append(f"B: {e['_nombre']}: {f}.")
             for s in secs:
@@ -544,11 +567,17 @@ def _seccion_b(c: _Ctx, z: dict) -> list[str]:
                     out += [f"| {i['posicion']} | {i['capa']} | {_num(i['theta'])} | {_num(i['psat'])} | {_num(i['pv'])} | "
                             f"{'**sí**' if i['condensa'] else 'no'} |" for i in it["interfaces"]]
                     out += ["", f"- Sección {letra}: intersticial {'**con riesgo**' if it['riesgo'] else 'sin riesgo'}."]
+            otras = [t for t in r.get("todas_las_secciones", [])
+                     if t["riesgo_superficial"] or t["riesgo_intersticial"] or t["riesgo_subcapas"]]
+            if len(r.get("todas_las_secciones", [])) > 2 or otras:
+                out += ["", "- Todas las secciones (NCh 1973:2014 5.1 y 6.1; capas gruesas en subcapas de R ≤ 0,25, 6.4.1): " +
+                        ("; ".join(f"sección {t['indice']} (Rt {_num(t['Rt'])}) con riesgo" + (" dentro de una capa" if t["riesgo_subcapas"] and not t["riesgo_intersticial"] else "")
+                                   for t in otras) if otras else "ninguna con riesgo") + "."]
             ruta = c.svg(f"{e['_id']}-glaser.svg", emod.glaser_svg(r, "A", elemento=el_dict))
             if ruta:
                 out += ["", f"![Glaser de {e['_nombre']}]({ruta})"]
             out += [""] + [f"- {a}" for a in r["avisos"]] + [""]
-            riesgos.append(r["riesgo"])
+            riesgos.append(True if r.get("riesgo_todas_secciones") is True else r["riesgo"])
     if not elementos:
         c.faltantes.append("B: capas de techumbre, muros y piso ventilado (con μ) para el cálculo de condensación.")
         out += ["Sin elementos opacos en los datos.", ""]
@@ -582,10 +611,92 @@ def _seccion_d(c: _Ctx) -> list[str]:
     if c.uso == "salud":
         c.resumen.append(("D. Ventilación", "Eximida", "DS 15 num. 2.D"))
         return out + ["Eximida: los recintos de salud no verifican la exigencia D (DS 15 num. 2.D).", ""]
-    c.resumen.append(("D. Ventilación", "Por acreditar", "Informe de tasa"))
-    return out + ["Exigencia declarada, sin cálculo en este borrador: caudal mínimo de ventilación según NCh 3308/3309 (en su edición "
-                  "oficial; ver `normas-nch.md`). Vía: informe de cumplimiento de la tasa, que puede apoyarse en la planilla oficial "
-                  "MINVU de ventilación. Elabora un profesional (p. ej. ingeniero mecánico) y lo suscribe el arquitecto.", ""]
+    via = ("Vía: informe de cumplimiento de la tasa, que puede apoyarse en la planilla oficial MINVU de ventilación. Elabora "
+           "un profesional (p. ej. ingeniero mecánico) y lo suscribe el arquitecto.")
+    datos = c.p.get("ventilacion")
+    if not datos:
+        c.resumen.append(("D. Ventilación", "Por acreditar", "Informe de tasa"))
+        c.faltantes.append("D: datos de ventilación (clave `ventilacion`) para el cálculo de apoyo con `ventilacion.py`.")
+        return out + ["Sin datos de ventilación: no se calculó. La tasa se calcula con `scripts/ventilacion.py` "
+                      "(NCh 3309:2022 en vivienda, NCh 3308:2024 en educación; edición exigible en `normas-nch.md`). " + via, ""]
+    import ventilacion as vent  # solo aquí: el informe no lo necesita si no hay datos de ventilación
+    try:
+        if c.uso == "educacion":
+            r = vent.verificar_educacion(datos)
+            out += _d_educacion(c, r)
+        else:
+            d = dict(datos)
+            if "superficie_util_m2" not in d and (c.p.get("edificacion") or {}).get("superficie_util_m2"):
+                d["superficie_util_m2"] = c.p["edificacion"]["superficie_util_m2"]
+                c.supuestos.append("D: superficie útil de ventilación = la de la edificación.")
+            r = vent.verificar(d)
+            out += _d_vivienda(c, r)
+    except (KeyError, ValueError) as ex:
+        c.faltantes.append(f"D: datos de ventilación incompletos o inválidos ({ex}).")
+        c.resumen.append(("D. Ventilación", "Por acreditar", "datos de ventilación incompletos"))
+        return out + [f"No se pudo calcular la ventilación: {ex}. " + via, ""]
+    c.origen.append(("Valores de ventilación", "NCh 3309:2022 o NCh 3308:2024 (tablas propias con su cláusula, "
+                     "`data/nch33*.csv`) y planilla MINVU V3.1 para el reparto por recinto"))
+    return out + [via, ""]
+
+
+def _d_vivienda(c: _Ctx, r: dict) -> list[str]:
+    g = r["ventilacion_general"]
+    out = ["Cálculo de apoyo con `ventilacion.py` (NCh 3309:2022; reparto por recinto con el criterio de la planilla MINVU).", "",
+           f"- Tasa total de la vivienda: **{_num(r['caudal_vivienda_ls'], 2)} l/s** ({r['caudal_vivienda_m3h']} m³/h), con "
+           f"{_num(r['superficie_util_m2'], 2)} m² y {r['dormitorios']} dormitorios (4.1.1); la planilla MINVU la redondea a "
+           f"{_num(r['caudal_planilla_ls'], 0)} l/s.",
+           f"- Sistema general ({g.get('tipo') or 'sin declarar'}): " + (
+               f"proyectado {_num(g['proyectado_ls'], 2)} l/s frente a {_num(g['exigido_ls'], 2)} l/s, "
+               f"{'con' if g['mecanica'] else 'sin'} componente mecánico: {_estado(g['cumple'])}." if "cumple" in g
+               else "sin declarar."), ""]
+    out += ["| Extracción local | Cantidad | Mínimo (l/s) | Mínimo (m³/h) | Proyectado (m³/h) | Estado | Fuente |",
+            "|---|---:|---:|---:|---:|---|---|"]
+    out += [f"| {x['recinto']} | {x['cantidad']} | {_num(x['requerido_ls'], 2)} | {x['requerido_m3h']} | "
+            f"{_num(x.get('proyectado_m3h'), 0)} | {_estado(x.get('cumple'))} | {x['fuente']} |" for x in r["extraccion"]]
+    out += ["", "| Ingreso de aire (criterio DITEC, planilla) | Cantidad | Caudal (l/s c/u) | Abertura mín. (cm²) | Proyectada (cm²) | Estado |",
+            "|---|---:|---:|---:|---:|---|"]
+    out += [f"| {x['recinto']} | {x['cantidad']} | {_num(x['caudal_ls'], 2)} | {x['abertura_min_cm2']} | "
+            f"{_num(x.get('abertura_proyectada_cm2'), 1)} | {_estado(x.get('cumple'))} |" for x in r["ingresos"]]
+    if r.get("aberturas_operables"):
+        out += ["", "| Abertura operable | Tipo | Superficie (m²) | Mínimo (m²) | Proyectada (m²) | Estado |", "|---|---|---:|---:|---:|---|"]
+        out += [f"| {x['nombre']} | {x['tipo']} | {_num(x['superficie_m2'], 2)} | {_num(x['abertura_min_m2'], 2)} | "
+                f"{_num(x.get('abertura_operable_m2'), 2)} | {_estado(x.get('cumple'))} |" for x in r["aberturas_operables"]]
+    if r.get("combustion"):
+        cb = r["combustion"]
+        out += ["", f"- Aparatos de combustión: los dos extractores mayores suman {_num(cb.get('dos_mayores_ls'), 2)} l/s frente a "
+                f"un máximo de {_num(cb['maximo_ls'], 2)} l/s (6.4.2): {_estado(cb.get('cumple'))}."]
+    out += ["", *[f"- {a}" for a in r["advertencias"]], ""]
+    c.resumen.append(("D. Ventilación", _estado(r["cumple"]) if r["cumple"] is not None else "Por acreditar",
+                      f"cálculo de apoyo NCh 3309: {_num(r['caudal_vivienda_ls'], 1)} l/s; se acredita con el informe de tasa"))
+    return out
+
+
+def _d_educacion(c: _Ctx, r: dict) -> list[str]:
+    out = ["Cálculo de apoyo con `ventilacion.py --educacion` (NCh 3308:2024, procedimiento de tasa 6.2).", "",
+           "| Recinto | Uso (Tabla 2) | Sup. (m²) | Personas | Rp (l/s·p) | Ra (l/s·m²) | Ez | Voz (l/s) |",
+           "|---|---|---:|---:|---:|---:|---:|---:|"]
+    for x in r["recintos"]:
+        out.append(f"| {x['nombre'] or '—'} | {x.get('categoria', '—')} | {_num(x['superficie_m2'], 1)} | {_num(x.get('personas'), 1)} | "
+                   f"{_num(x.get('rp_ls_persona'), 2)} | {_num(x.get('ra_ls_m2'), 2)} | {_num(x.get('ez'), 2)} | {_num(x.get('voz_ls'), 1)} |")
+    out += ["", f"- Aire exterior del sistema ({r['sistema']}): **{_num(r['vot_ls'], 1)} l/s** ({r['fuente_vot']})."]
+    for x in r["recintos"]:
+        if x.get("extraccion"):
+            e = x["extraccion"]
+            out.append(f"- Extracción de {x['nombre'] or 'recinto'} ({e['categoria']}): mínimo {_num(e['requerido_ls'], 1)} l/s"
+                       + (f", proyectado {_num(e['proyectado_ls'], 1)}: {_estado(e['cumple'])}" if "cumple" in e else "")
+                       + (f". {e['aviso']}" if e.get("aviso") else "") + f" ({e['fuente']}).")
+        if x.get("ventilacion_natural"):
+            vn = x["ventilacion_natural"]
+            out.append(f"- Ventilación natural de {x['nombre'] or 'recinto'}: profundidad {_num(vn['profundidad_m'], 1)} m frente a "
+                       f"{_num(vn['maximo_m'], 1)} m ({vn['fuente']}): {_estado(vn['cumple'])}.")
+    for f in r["pendientes"]:
+        c.faltantes.append(f"D: {f}.")
+    c.supuestos += [f"D: {a}" for a in r["avisos"]]
+    out += ["", *[f"- {a}" for a in r["advertencias"]], ""]
+    c.resumen.append(("D. Ventilación", "Por acreditar",
+                      f"cálculo de apoyo NCh 3308: {_num(r['vot_ls'], 1)} l/s de aire exterior; se acredita con el informe de tasa"))
+    return out
 
 
 def _render_alternativas(titulo: str, alts: list[dict]) -> list[str]:
@@ -664,6 +775,7 @@ def _generar(p: dict, hoy: dt.date | None, carpeta: Path | None) -> str:
                    "- `condensacion.py`: condensación superficial e intersticial en un momento único (Res. Ex. 1802), con el método de la "
                    "planilla MINVU «Análisis higrotérmico» (paridad comprobada con la planilla v2026.07.13).",
                    "- `soluciones.py`: aislante mínimo y alternativas recalculadas; `esquemas.py`: secciones y diagramas de Glaser.",
+                   "- `ventilacion.py`: tasa de ventilación (NCh 3309:2022 en vivienda; NCh 3308:2024 en educación).",
                    "- `checklist.py`: exigencias C y documentos.", "",
                    "Las λ las entrega el usuario con su fuente o salen de la Tabla G.1 de la NCh 853 (capa con `material`); las μ las entrega el usuario; lo que no tiene fuente se declara como supuesto (sección 9).", ""]
     a = _seccion_a(c, z)
