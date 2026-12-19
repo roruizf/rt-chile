@@ -18,6 +18,12 @@ Verificado: **2026-12-18** (NCh 3309:2022 y planillas de ventilación; el resto,
 
 En **viviendas en zona PDA**, los 11 planes con envolvente regulan la ventilación: remiten a NCh 3308/3309 y **exigen extracción mecánica en baños y cocina con control de higrostato**, además de lo que pida la norma. Citar el artículo del plan con `scripts/pda.py <comuna>` (`pda-ppa.md`). Revisado en el texto de cada decreto el 2026-11-05.
 
+**¿Entradas de aire obligatorias?** El DS 15 (num. 1.D) exige la tasa y el informe que la acredita, no un dispositivo.
+En zona PDA, solo Temuco (DS 8/2023 Art. 27 N° 4) y Quillota (DS 18/2023 Art. 56 N° 6) exigen dispositivos de entrada
+de aire; los otros nueve planes con envolvente piden salida mecánica y dejan elegir entradas naturales o mecánicas.
+Fuera de PDA, una ventana o la infiltración sirven si el informe de tasa demuestra el caudal (MRT V1.04 §3.6). Tabla
+por plan: `data/pda_ventilacion.csv` (revisada en el texto de cada decreto el 2026-12-18).
+
 ## 2. Cómo se acredita
 
 - **Informe de acreditación de cumplimiento de la tasa de ventilación** según la NCh que corresponda (num. 1.D). En

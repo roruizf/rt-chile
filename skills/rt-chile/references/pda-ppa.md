@@ -103,7 +103,7 @@ de la Res. Ex. 1197/2021 (verificadas). Usarla en lugar del Ord. 209.
   proyectista para el permiso. La Res. Ex. 9868/2018 (dictada bajo el plan anterior) fija julio, 19 °C y HR 65/75/80 %.
   **Criterio declarado:** calcular con los escenarios de la Res. 9868 y exigir cumplimiento al menos hasta 75 % (bajo el
   76 % del decreto); informar el resultado a 80 % como referencia.
-- **Ventilación del plan:** los 11 planes con envolvente regulan la ventilación de la vivienda nueva: remiten a NCh 3308/3309 y exigen extracción mecánica en baños y cocina con control de higrostato (Valdivia, Osorno, Coyhaique, Talca, Chillán y Curicó piden al menos dos puntos de extracción). En Temuco: DS 8/2023, Art. 27 N°4. No digas que el plan no regula la ventilación.
+- **Ventilación del plan:** los 11 planes con envolvente regulan la ventilación de la vivienda nueva: remiten a NCh 3308/3309 y exigen extracción mecánica en baños y cocina con control de higrostato (Valdivia, Osorno, Coyhaique, Talca, Chillán y Curicó piden al menos dos puntos de extracción). En Temuco: DS 8/2023, Art. 27 N°4. Entradas de aire: Temuco y Quillota exigen dispositivos de entrada; los demás dejan elegir entradas naturales o mecánicas (`data/pda_ventilacion.csv`). No digas que el plan no regula la ventilación.
 - **Alternativa de sellos en Temuco:** el plan admite acreditar la clase de infiltración con ensayo NCh 3295 **o** con
   especificación de sellos en EETT, **hasta que MINVU la deje sin efecto por resolución**. El plan **no** pone las
   condiciones del DS 15 (región sin ensayadores, lote ≤ 10): no importarlas.

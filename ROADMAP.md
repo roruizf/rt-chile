@@ -54,12 +54,13 @@ dormitorios y living, o basta con las ventanas?
   reproduce ni la resume (regla 4); remite a https://normastecnicas.minvu.cl/.
 
 **Qué agregar:**
-1. En `references/exigencias-D-ventilacion.md`, una sección «¿Entradas de aire obligatorias?» con esta regla, cada
+1. **Hecho en lo que no depende de la NCh (2026-12-18).** En `references/exigencias-D-ventilacion.md`, una sección «¿Entradas de aire obligatorias?» con esta regla, cada
    punto con su cita: el DS 15 exige la tasa, no el dispositivo; fuera de PDA, la ventana o la infiltración valen solo
    si el informe demuestra el caudal (MRT p. 112); en PDA/PPA y en vivienda industrializada DITEC, las entradas de
    aire se exigen por decreto o estándar; lo que diga la NCh se lee en el visor (cláusula 4.2).
-2. En `data/pda.csv` (o `pda_otras_exigencias.csv`), la columna de nota con el artículo de cada plan que exige
-   entradas de aire, verificado en el texto del decreto.
+2. **Hecho (2026-12-18):** `data/pda_ventilacion.csv`, leído en los 11 decretos. Solo Temuco (Art. 27 N° 4) y
+   Quillota (Art. 56 N° 6) exigen dispositivos de entrada de aire; Osorno, Coyhaique, Chillán, Talca, Valdivia, Curicó,
+   Los Ángeles, O'Higgins y Concepción dejan elegir entradas naturales o mecánicas. `pda.py` e `informe.py` lo muestran.
 3. Un caso de eval: «¿son obligatorios los aireadores fuera de PDA?» → respuesta con la regla, sin texto NCh y con el
    link del visor.
 4. Cargar las pp. 110–113 del MRT V1.04 al cuaderno NotebookLM de reglamentación térmica (hoy responde «no consta»).

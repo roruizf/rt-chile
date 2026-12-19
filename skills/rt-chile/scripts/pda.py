@@ -49,6 +49,18 @@ def otras_exigencias(plan_id: str) -> list[dict]:
     return [r for r in _rows("pda_otras_exigencias.csv") if r["plan_id"] == plan_id]
 
 
+ENTRADAS_AIRE = {"dispositivos_exigidos": "exige dispositivos de entrada de aire (naturales o mecánicos)",
+                 "naturales_o_mecanicas": "entradas de aire naturales o mecánicas a elección; no exige dispositivos"}
+
+
+def ventilacion_plan(plan_id: str) -> dict | None:
+    """Cómo trata el plan las entradas de aire de la vivienda nueva (data/pda_ventilacion.csv). None si no la regula."""
+    if not (DATA / "pda_ventilacion.csv").exists():
+        return None
+    r = [x for x in _rows("pda_ventilacion.csv") if x["plan_id"] == plan_id]
+    return dict(r[0], entradas_aire_texto=ENTRADAS_AIRE[r[0]["entradas_aire"]]) if r else None
+
+
 COMPARABLES = [
     # (elemento, parámetro, patrón en los datos del plan, archivo DS 15, columna, tabla DS 15, el menor es más estricto)
     ("techumbre", "U", r"^(techo|techumbre)$", "ds15_t01_u_rt_residencial.csv", "techumbre_u", "Tabla 1", True),
@@ -172,7 +184,8 @@ if __name__ == "__main__":
         ex = exigencias(p["plan_id"])
         otras = otras_exigencias(p["plan_id"])
         if a.json:
-            print(json.dumps({"plan": p, **ex, "otras_exigencias": otras}, ensure_ascii=False, indent=2))
+            print(json.dumps({"plan": p, **ex, "otras_exigencias": otras, "ventilacion_plan": ventilacion_plan(p["plan_id"])},
+                             ensure_ascii=False, indent=2))
             continue
         print(f"# {p['nombre']} — {p['decreto']}\nCobertura: {p['cobertura']} · Exige envolvente: {p['exige_envolvente']}"
               + (f" · Nota: {p['nota']}" if p["nota"] else ""))
@@ -186,6 +199,9 @@ if __name__ == "__main__":
         if ventilacion:
             r = ventilacion[-1]
             print(f"**Ventilación propia del plan ({r['articulo']}):** {r['nota']}\n")
+        vp = ventilacion_plan(p["plan_id"])
+        if vp:
+            print(f"**Entradas de aire ({vp['articulo']}):** {vp['entradas_aire_texto']}.\n")
         print(resumen(ex) or "(el plan no fija exigencias de envolvente)")
         if p["exige_envolvente"] == "si":
             print("\n" + nota_4110(p["plan_id"], None if a.comuna_o_plan == p["plan_id"] else p["comuna"]))

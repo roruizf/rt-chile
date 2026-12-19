@@ -233,7 +233,7 @@ def verificar(d: dict) -> dict:
 
     adv += [
         "La NCh 3309:2022 no exige dispositivos de ingreso de aire. Un ingreso por recinto seco es un criterio DITEC "
-        "de la planilla MINVU (V1 Cálculo!B7) y lo exigen algunos planes de descontaminación; si el diseño los usa, "
+        "de la planilla MINVU (V1 Cálculo!B7) y en zona PDA lo exigen expresamente los planes de Temuco y Quillota (los demás dejan elegir entradas naturales o mecánicas; `pda.py`); si el diseño los usa, "
         "deben cumplir 6.8 (3 m de fuentes de contaminación; malla de 13 mm o menos en ingresos forzados).",
         "Edición exigible de la NCh 3309: pendiente de decreto (C28). Lo confirma quien firma el informe de tasa "
         "(num. 1.D).",

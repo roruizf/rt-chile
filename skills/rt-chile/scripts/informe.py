@@ -604,7 +604,7 @@ def _seccion_c(c: _Ctx, z: dict) -> list[str]:
     return out
 
 
-def _seccion_d(c: _Ctx) -> list[str]:
+def _seccion_d(c: _Ctx, z: dict | None = None) -> list[str]:
     out = ["## 7. Exigencia D: ventilación", ""]
     if c.uso == "hotel":
         return out + ["Exento (DS 15).", ""]
@@ -613,6 +613,13 @@ def _seccion_d(c: _Ctx) -> list[str]:
         return out + ["Eximida: los recintos de salud no verifican la exigencia D (DS 15 num. 2.D).", ""]
     via = ("Vía: informe de cumplimiento de la tasa, que puede apoyarse en la planilla oficial MINVU de ventilación. Elabora "
            "un profesional (p. ej. ingeniero mecánico) y lo suscribe el arquitecto.")
+    for x in (_planes_envolvente(z, c.uso) if z else []):
+        vp = pmod.ventilacion_plan(x["plan_id"])
+        if vp:
+            pts = f", con al menos {vp['puntos_extraccion_min']} puntos de extracción" if vp["puntos_extraccion_min"] else ""
+            out += [f"> [!IMPORTANT] {x['nombre']} ({x['decreto']}, {vp['articulo']}): además de los caudales de la NCh, el plan "
+                    f"exige extracción mecánica en baños y cocina con higrostato{pts}; {vp['entradas_aire_texto']}.", ""]
+            c.origen.append((f"Ventilación del plan {x['nombre']}", f"`{x['plan_id']}` (data/pda_ventilacion.csv)"))
     datos = c.p.get("ventilacion")
     if not datos:
         c.resumen.append(("D. Ventilación", "Por acreditar", "Informe de tasa"))
@@ -779,7 +786,7 @@ def _generar(p: dict, hoy: dt.date | None, carpeta: Path | None) -> str:
                    "- `checklist.py`: exigencias C y documentos.", "",
                    "Las λ las entrega el usuario con su fuente o salen de la Tabla G.1 de la NCh 853 (capa con `material`); las μ las entrega el usuario; lo que no tiene fuente se declara como supuesto (sección 9).", ""]
     a = _seccion_a(c, z)
-    b, cc, d = _seccion_b(c, z), _seccion_c(c, z), _seccion_d(c)
+    b, cc, d = _seccion_b(c, z), _seccion_c(c, z), _seccion_d(c, z)
     sol = ["## 8. Soluciones para lo que no cumple", ""] + (c.soluciones or ["No hay incumplimientos calculados que requieran alternativas.", ""])
     return "\n".join(cab + portada + descripcion + metodologia + a + b + cc + d + sol + _resumen(c) + _origen(c) + cierre())
 

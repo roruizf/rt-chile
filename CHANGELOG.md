@@ -31,6 +31,9 @@ Versionado semántico. Criterios en [docs/mantencion.md](docs/mantencion.md).
   `nch3308_2024_escape.csv` (Tabla 3), `nch3308_2024_clase_aire.csv` (Tabla 4), `nch3308_2024_ez.csv` (Tabla 5),
   `nch3308_2024_ventilacion.csv`, `nch853_2021_resistencias.csv` (Tablas 7, 8 y 9), `nch853_2021_conductividades.csv`
   (Tabla G.1) y `nch853_2021_anexos.csv` (Anexos B, D, E y F). Ningún CSV existente cambió.
+- `data/pda_ventilacion.csv` y `pda.ventilacion_plan()`: en los 11 planes con envolvente, si el plan exige
+  dispositivos de entrada de aire (Temuco y Quillota) o deja elegir entradas naturales o mecánicas (los otros nueve),
+  con su artículo y los puntos mínimos de extracción. `pda.py` e `informe.py` (sección D) lo muestran.
 - Referencias `nch3308.md`, `nch3309.md` y `exigencias-D-ventilacion.md`; ampliadas `exigencias-A-envolvente.md` y
   `exigencias-B-condensacion.md`.
 

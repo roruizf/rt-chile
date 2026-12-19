@@ -75,3 +75,29 @@ def test_condensacion_informa_todas_las_secciones():
 
 def test_num_sin_decimales_no_recorta_ceros():
     assert informe._num(40.0, 0) == "40" and informe._num(100, 0) == "100" and informe._num(2.50, 2) == "2,5"
+
+
+def test_pda_ventilacion_csv_cubre_los_planes_con_envolvente():
+    import csv
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import pda
+    data = ROOT / "data"
+    con_env = {r["plan_id"] for r in csv.DictReader((data / "pda_planes.csv").open(encoding="utf-8")) if r["exige_envolvente"] == "si"}
+    filas = list(csv.DictReader((data / "pda_ventilacion.csv").open(encoding="utf-8")))
+    assert {r["plan_id"] for r in filas} == con_env and len(filas) == 11
+    assert {r["plan_id"] for r in filas if r["entradas_aire"] == "dispositivos_exigidos"} == {
+        "pda-temuco-ds8-2025", "ppa-quillota-ds18-2023"}
+    # el artículo coincide con la nota de ventilación de pda.csv (vivienda nueva)
+    notas = {(r["plan_id"], r["articulo"].replace(" ", "")) for r in csv.DictReader((data / "pda.csv").open(encoding="utf-8"))
+             if "higrostato" in r["nota"].lower()}
+    for r in filas:
+        art = r["articulo"].replace(" ", "")
+        assert (r["plan_id"], art) in notas or (r["plan_id"], art.split("N°")[0]) in notas, r
+    assert pda.ventilacion_plan("ppda-rm-ds31-2016") is None
+
+
+def test_informe_temuco_avisa_dispositivos_de_entrada():
+    txt = informe.generar({"nombre": "P", "uso": "residencial", "comuna": "Temuco"}, HOY)
+    assert "Art. 27 N° 4): además de los caudales de la NCh" in txt and "exige dispositivos de entrada de aire" in txt
+    txt = informe.generar({"nombre": "P", "uso": "residencial", "comuna": "Osorno"}, HOY)
+    assert "al menos 2 puntos de extracción" in txt and "no exige dispositivos" in txt
