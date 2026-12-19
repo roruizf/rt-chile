@@ -1,7 +1,7 @@
 """Aislante mínimo y alternativas recalculadas cuando un elemento no cumple (Art. 4.1.10, DS 15; o el PDA/PPA).
 
 Método propio: recalcula con u_check.py (U por resistencias en serie) y ventanas.py (Tablas 3 y 5). Las λ las entrega
-el usuario. El espesor recomendado es el múltiplo de 0,01 m igual o superior al mayor de los mínimos: es un criterio
+el usuario o salen de la Tabla G.1 de la NCh 853 (capa con "material"). El espesor recomendado es el múltiplo de 0,01 m igual o superior al mayor de los mínimos: es un criterio
 declarado de esta herramienta, no una exigencia normativa. Herramienta de apoyo: no reemplaza la Memoria de Cálculo,
 el Informe de Ensayo ni la ficha LOSCAT, ni la firma del profesional competente y del arquitecto.
 

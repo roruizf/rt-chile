@@ -2,8 +2,9 @@
 
 Método propio (no reproduce la NCh 853): resistencias en serie con las resistencias superficiales del Anexo 2 de la
 Res. Ex. 1802 y, para capas heterogéneas, promedio de los límites superior e inferior con control del error relativo
-≤ 20 % (Res. Ex. 1802, num. 3). Las conductividades λ y las resistencias de cámaras de aire las ENTREGA EL USUARIO
-(ficha técnica, NCh 853 en el visor oficial o un ensayo). Herramienta de apoyo, no reemplaza la Memoria de Cálculo.
+≤ 20 % (Res. Ex. 1802, num. 3). Las conductividades λ las entrega el usuario (ficha técnica o ensayo) o se toman de
+la Tabla G.1 de la NCh 853 con "material"; las cámaras de aire, de la Tabla 8 o el Anexo D (ver abajo). Herramienta
+de apoyo, no reemplaza la Memoria de Cálculo.
 
 Uso:
   python u_check.py complejo.json
@@ -41,6 +42,15 @@ Condiciones de la NCh 853:2021 (fuente `nch853`, leída el 2026-12-18) que el c�
   suma Ru = Ai / (Σ A·U + 0,33·n·V) como capa homogénea; Ai es el área de todos los elementos entre el interior y
   ese espacio, y los elementos exteriores excluyen el subsuelo. Criterio propio: se mantiene la Rse (como en la
   Tabla 9, que la excluye de Ru).
+- Anexo G (Tabla G.1, `data/nch853_2021_conductividades.csv`): una capa {"material": "Yeso-cartón", "densidad": 650,
+  "e_m": 0.015} sin "lambda" toma la λ de la tabla. Con varias densidades hay que dar "densidad"; si cae entre dos
+  filas se toma la λ mayor (criterio propio, del lado seguro). Una λ dada como rango usa el valor alto.
+- Anexo D: cámara con "emisividades": [e1, e2] (por ejemplo, una cara de foil) y opcional "delta_t" (K): R = 1/(ha+hr)
+  con ha de las Tablas D.1/D.2 y hr de la emitancia entre ambas caras; el coeficiente de radiación del cuerpo negro
+  se calcula como 4·σ·T³ a 10 °C (física; reproduce la Tabla 8 con emisividad 0,9).
+- Anexo F (Uc = U + ΔU), sobre la sección de mayor fracción y las capas "aislante": "huecos_nivel": 0 | 1 | 2 (F.2),
+  "fijaciones_metalicas": {"lambda", "area_mm2", "por_m2", "d1_m", "d0_m"} (F.3; true solo avisa) y
+  "techo_invertido": {"p_mm_dia", "fx"} (F.4, XPS sobre la membrana). "cumple" usa Uc.
 - 5.9.4: un revestimiento exterior sobre cámara muy ventilada no se cuenta. Marque esas capas (las más exteriores, al
   final de la lista) con "exterior_ventilado": true: se descartan y la resistencia superficial exterior pasa a ser la
   del aire en reposo (igual a Rsi).
@@ -118,21 +128,152 @@ def r_camara(espesor_mm: float, flujo: str) -> float:
     return pts[-1][1]
 
 
-def resolver_camaras(secs: list, elemento: str) -> list:
-    """Devuelve las secciones con la R de cada capa "camara_aire" sin "R" calculada por la Tabla 8."""
+CSV_853_LAMBDA = "nch853_2021_conductividades.csv"
+CSV_853_ANEXOS = "nch853_2021_anexos.csv"
+SIGMA = 5.67e-8  # W/(m²K⁴), constante de Stefan-Boltzmann
+
+
+def _anexos() -> dict:
+    with (DATA / CSV_853_ANEXOS).open(encoding="utf-8") as f:
+        return {r["parametro"]: float(r["valor"]) for r in csv.DictReader(f)}
+
+
+def _norm(t: str) -> str:
+    import unicodedata
+    t = unicodedata.normalize("NFKD", str(t).lower())
+    t = "".join(ch for ch in t if not unicodedata.combining(ch))
+    return " ".join(t.replace("-", " ").replace(",", " ").split())
+
+
+def _rango(x: str) -> tuple:
+    a, _, b = x.partition("-")
+    return float(a), float(b or a)
+
+
+def lambda_material(nombre: str, densidad=None) -> tuple:
+    """(λ, cita) de la Tabla G.1 de la NCh 853:2021 por nombre de material y densidad aparente (kg/m³)."""
+    with (DATA / CSV_853_LAMBDA).open(encoding="utf-8") as f:
+        filas = [r for r in csv.DictReader(f) if _norm(r["material"]) == _norm(nombre)]
+    if not filas:
+        with (DATA / CSV_853_LAMBDA).open(encoding="utf-8") as f:
+            nombres = sorted({r["material"] for r in csv.DictReader(f)})
+        cerca = [n for n in nombres if any(w in _norm(n) for w in _norm(nombre).split() if len(w) > 3)]
+        raise ValueError("material sin λ en la Tabla G.1 de la NCh 853: {}. Parecidos: {}".format(
+            nombre, ", ".join(cerca[:8]) or "ninguno; declare lambda"))
+    cita = "NCh 853:2021 Anexo G Tabla G.1"
+    lam = lambda r: _rango(r["lambda_w_mk"])[1]  # rango: valor alto, del lado seguro
+    if len(filas) == 1 and densidad is None:
+        return lam(filas[0]), cita
+    if densidad is None:
+        raise ValueError("{}: la Tabla G.1 trae varias densidades ({}); declare densidad".format(
+            nombre, ", ".join(r["densidad_kg_m3"] for r in filas)))
+    d = float(densidad)
+    con_d = [r for r in filas if r["densidad_kg_m3"]]
+    for r in con_d:
+        a, b = _rango(r["densidad_kg_m3"])
+        if a - 1e-9 <= d <= b + 1e-9:
+            return lam(r), cita
+    pts = sorted(con_d, key=lambda r: _rango(r["densidad_kg_m3"])[0])
+    for r0, r1 in zip(pts, pts[1:]):
+        if _rango(r0["densidad_kg_m3"])[1] < d < _rango(r1["densidad_kg_m3"])[0]:
+            return max(lam(r0), lam(r1)), cita + " (entre dos densidades: λ mayor)"
+    raise ValueError("{}: densidad {} fuera de la Tabla G.1 ({})".format(
+        nombre, densidad, ", ".join(r["densidad_kg_m3"] for r in con_d)))
+
+
+def r_camara_anexo_d(espesor_m: float, flujo: str, e1: float, e2: float, delta_t=None, t_media_c: float = None) -> float:
+    """R de una cámara no ventilada por el Anexo D de la NCh 853:2021 (D.1–D.4)."""
+    k = _anexos()
+    d = float(espesor_m)
+    if d <= 0:
+        raise ValueError("espesor de cámara > 0")
+    dt = None if delta_t is None else float(delta_t)
+    if dt is None or dt <= k["dt_limite"]:
+        ha = {"horizontal": k["ha_dt_bajo_horizontal"], "ascendente": k["ha_dt_bajo_ascendente"],
+              "descendente": k["ha_dt_bajo_descendente_coef"] * d ** k["ha_descendente_exp_d"]}[flujo]
+    else:
+        ha = {"horizontal": k["ha_dt_alto_horizontal_coef"] * dt ** k["ha_dt_alto_exp_dt"],
+              "ascendente": k["ha_dt_alto_ascendente_coef"] * dt ** k["ha_dt_alto_exp_dt"],
+              "descendente": k["ha_dt_alto_descendente_coef"] * dt ** k["ha_dt_alto_descendente_exp_dt"]
+              * d ** k["ha_descendente_exp_d"]}[flujo]
+    ha = max(ha, k["ha_conduccion_coef"] / d)
+    tm = k["tabla8_temperatura_c"] if t_media_c is None else float(t_media_c)
+    hr0 = 4 * SIGMA * (273.15 + tm) ** 3
+    e = 1 / (1 / float(e1) + 1 / float(e2) - 1)
+    return 1 / (ha + e * hr0)
+
+
+def resolver_capas(secs: list, elemento: str) -> list:
+    """Secciones con la λ de las capas "material" (Tabla G.1) y la R de las capas "camara_aire" (Tabla 8 o Anexo D)."""
     out = []
     for s in secs:
         capas = []
         for c in s["capas"]:
+            if c.get("material") and "lambda" not in c and "R" not in c and not c.get("camara_aire"):
+                lam, cita = lambda_material(c["material"], c.get("densidad"))
+                c = dict(c, **{"lambda": lam, "fuente_lambda": cita})
             if c.get("camara_aire") and "R" not in c:
-                if c.get("baja_emisividad"):
-                    raise ValueError("cámara con superficie de baja emisividad: declare su R (NCh 853:2021 Anexo D)")
                 flujo = c.get("flujo") or FLUJO.get(elemento, "horizontal")
-                c = dict(c, R=round(r_camara(float(c["e_m"]) * 1000, flujo), 4),
-                         fuente_R="NCh 853:2021 Tabla 8 ({})".format(flujo))
+                if c.get("emisividades"):
+                    e1, e2 = c["emisividades"]
+                    c = dict(c, R=round(r_camara_anexo_d(float(c["e_m"]), flujo, e1, e2, c.get("delta_t")), 4),
+                             fuente_R="NCh 853:2021 Anexo D ({}, emisividades {} y {})".format(flujo, e1, e2))
+                elif c.get("baja_emisividad"):
+                    raise ValueError("cámara con superficie de baja emisividad: declare \"emisividades\": [e1, e2] "
+                                     "(NCh 853:2021 Anexo D) o su R")
+                else:
+                    c = dict(c, R=round(r_camara(float(c["e_m"]) * 1000, flujo), 4),
+                             fuente_R="NCh 853:2021 Tabla 8 ({})".format(flujo))
             capas.append(c)
         out.append(dict(s, capas=capas))
     return out
+
+
+resolver_camaras = resolver_capas  # nombre anterior
+
+
+def _correcciones_f(p: dict, secs: list, rsi: float, rse: float, elemento: str) -> tuple:
+    """ΔU del Anexo F (huecos, fijaciones, techo invertido) y sus avisos."""
+    pedidas = [k for k in ("huecos_nivel", "techo_invertido") if p.get(k) is not None]
+    fij = p.get("fijaciones_metalicas")
+    if isinstance(fij, dict):
+        pedidas.append("fijaciones_metalicas")
+    if not pedidas:
+        return None, []
+    k = _anexos()
+    s = max(secs, key=lambda x: float(x["fraccion"]))
+    r1 = sum(r_capa(c) for c in s["capas"] if c.get("aislante"))
+    if r1 <= 0:
+        raise ValueError("las correcciones del Anexo F necesitan las capas aislantes marcadas \"aislante\": true")
+    rtot = rsi + rse + sum(r_capa(c) for c in s["capas"])
+    f2 = (r1 / rtot) ** 2
+    det, avisos = {}, []
+    if p.get("huecos_nivel") is not None:
+        nivel = int(p["huecos_nivel"])
+        if nivel not in (0, 1, 2):
+            raise ValueError("huecos_nivel: 0, 1 o 2 (NCh 853:2021 Tabla F.1)")
+        det["huecos"] = k["huecos_nivel_{}".format(nivel)] * f2
+    if isinstance(fij, dict):
+        lam_f = float(fij["lambda"])
+        if fij.get("chapas_ambos_extremos"):
+            avisos.append("Fijación con ambos extremos en contacto con chapas metálicas: F.3.2 no aplica (ISO 10211).")
+        elif lam_f < k["fijacion_lambda_min"]:
+            det["fijaciones"] = 0.0
+        else:
+            d1 = float(fij["d1_m"])
+            d0 = float(fij.get("d0_m", d1))
+            alfa = k["fijacion_alfa"] * (min(d1, d0) / d0)
+            r1f = r1 * min(d1, d0) / d0 if d1 < d0 else r1
+            det["fijaciones"] = (alfa * lam_f * float(fij["area_mm2"]) * 1e-6 * float(fij["por_m2"]) / d1
+                                 * (r1f / rtot) ** 2)
+    if p.get("techo_invertido") is not None:
+        if elemento != "techumbre":
+            raise ValueError("techo_invertido solo aplica a techumbre")
+        ti = p["techo_invertido"]
+        det["techo_invertido"] = float(ti["p_mm_dia"]) * float(ti.get("fx", k["techo_invertido_fx"])) * f2
+        avisos.append("Techo invertido: F.4 vale solo para aislante de poliestireno extruido (XPS) sobre la membrana y "
+                      "edificios calefaccionados; p es la lluvia promedio del periodo de calefacción (mm/día).")
+    return {k2: round(v, 4) for k2, v in det.items()}, avisos
 
 
 def _r_espacio_techo(caso: str) -> float:
@@ -252,7 +393,7 @@ def _rt(secs: list, rsi: float, rse: float) -> tuple:
 def calcular(p: dict) -> dict:
     elemento = p["elemento"]
     rsi, rse = _rs()[ELEMENTO_RS[elemento]]
-    todas = resolver_camaras(p["secciones"], elemento)
+    todas = resolver_capas(p["secciones"], elemento)
     secs, ventilado = _sin_ventilado(todas)
     avisos_853 = []
     entretecho = p.get("entretecho_ventilado")
@@ -323,7 +464,17 @@ def calcular(p: dict) -> dict:
         out["avisos"].append("Aislante puenteado por metal (capa {}): el método simplificado de la NCh 853:2021 no es "
                              "aplicable (5.7.2.1). Acreditar con el método detallado (NCh 853 4.3), ensayo (NCh 851), "
                              "solución LOSCAT o R100 del aislante.".format(", ".join(str(i + 1) for i in metal)))
-    if p.get("fijaciones_metalicas"):
+    corr, avisos_f = _correcciones_f(p, secs, rsi, rse, elemento)
+    out["avisos"] += avisos_f
+    lams = sorted({c["fuente_lambda"] for s in secs for c in s["capas"] if c.get("fuente_lambda")})
+    if lams:
+        out["avisos"].append("λ tomadas de la " + "; ".join(lams) + ". Si hay ficha técnica o ensayo del producto, "
+                             "declare su lambda.")
+    if corr is not None:
+        du = sum(corr.values())
+        u = u + du
+        out.update({"correcciones_anexo_F": corr, "delta_U": round(du, 4), "U_corregido": round(u, 3)})
+    if p.get("fijaciones_metalicas") is True:
         out["avisos"].append("Fijaciones metálicas que atraviesan el aislante: falta la corrección de la NCh 853:2021 "
                              "Anexo F.3; el U calculado queda por debajo del real.")
     if not out["calculo_valido"] and not metal:

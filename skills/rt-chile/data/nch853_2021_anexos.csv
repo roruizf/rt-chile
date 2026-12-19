@@ -1,0 +1,20 @@
+parametro,valor,unidad,fuente,clausula,descripcion
+ha_dt_bajo_horizontal,1.25,W/m²K,nch853,D.2 Tabla D.1,Coeficiente de convección con diferencia de temperatura en la cámara de 5 K o menos; flujo horizontal
+ha_dt_bajo_ascendente,1.95,W/m²K,nch853,D.2 Tabla D.1,Flujo ascendente
+ha_dt_bajo_descendente_coef,0.12,W/m²K,nch853,D.2 Tabla D.1,Flujo descendente: coeficiente × d^exponente (d en m)
+ha_descendente_exp_d,-0.44,,nch853,D.2 Tablas D.1 y D.2,Exponente del espesor d en el flujo descendente
+ha_dt_alto_horizontal_coef,0.73,W/m²K,nch853,D.2 Tabla D.2,Con más de 5 K: coeficiente × ΔT^(1/3); flujo horizontal
+ha_dt_alto_ascendente_coef,1.14,W/m²K,nch853,D.2 Tabla D.2,Con más de 5 K: coeficiente × ΔT^(1/3); flujo ascendente
+ha_dt_alto_exp_dt,0.3333333333,,nch853,D.2 Tabla D.2,Exponente de ΔT en los flujos horizontal y ascendente
+ha_dt_alto_descendente_coef,0.09,W/m²K,nch853,D.2 Tabla D.2,Con más de 5 K y flujo descendente: coeficiente × ΔT^0.187 × d^-0.44
+ha_dt_alto_descendente_exp_dt,0.187,,nch853,D.2 Tabla D.2,Exponente de ΔT en el flujo descendente
+ha_conduccion_coef,0.025,W/mK,nch853,D.2,ha no menor que este valor dividido por el espesor d (conducción en aire quieto)
+dt_limite,5,K,nch853,D.2,Hasta esta diferencia de temperatura en la cámara se usa la Tabla D.1; sobre ella la D.2
+tabla8_emisividad,0.9,,nch853,D.2 nota,La Tabla 8 se calculó con emisividad 0.9 en ambas caras y hr0 evaluado a 10 °C
+tabla8_temperatura_c,10,°C,nch853,D.2 nota,Temperatura con la que se evalúa hr0 en la Tabla 8
+huecos_nivel_0,0.00,W/m²K,nch853,F.2.2 Tabla F.1,Sin huecos en el aislamiento o solo menores sin efecto significativo
+huecos_nivel_1,0.01,W/m²K,nch853,F.2.2 Tabla F.1,Huecos que puentean el aislamiento del lado caliente al frío sin circulación libre de aire
+huecos_nivel_2,0.04,W/m²K,nch853,F.2.2 Tabla F.1,Huecos que puentean el aislamiento combinados con cavidades con circulación de aire entre los lados caliente y frío
+fijacion_alfa,0.8,,nch853,F.3.2,Coeficiente α si la fijación atraviesa todo el aislante (empotrada: α × d1/d0)
+fijacion_lambda_min,1,W/mK,nch853,F.3.2,Bajo esta conductividad de la fijación no se corrige
+techo_invertido_fx,0.04,(W·día)/(m²K·mm),nch853,F.4.2,f·x para una capa única de aislante sobre la membrana con juntas a tope y protección abierta (grava)

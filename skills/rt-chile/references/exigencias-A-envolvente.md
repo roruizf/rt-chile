@@ -93,6 +93,16 @@ Notas que suelen generar errores:
    una capa `{"camara_aire": true, "e_m": …}` sin `R` toma la Tabla 8; `"aberturas_camara_mm2"` aplica 5.9.3 y
    `"entretecho_ventilado"` la Tabla 9 y `"espacio_no_calefaccionado"` 5.10.3 (valores en
    `data/nch853_2021_resistencias.csv`, que trae también la Tabla 7: coincide con el Anexo 2 de la Res. Ex. 1802).
+   - **λ de materiales (Anexo G, Tabla G.1, 152 filas en `data/nch853_2021_conductividades.csv`):** una capa con
+     `"material"` y `"densidad"` toma su λ; entre dos densidades se usa la λ mayor (criterio propio). La ficha técnica
+     o el ensayo del producto, si existen, mandan sobre la tabla.
+   - **Cámaras con cara reflectante (Anexo D):** `"emisividades": [e1, e2]` calcula la R por convección y radiación;
+     con emisividad 0,9 reproduce la Tabla 8.
+   - **Correcciones (Anexo F), Uc = U + ΔU:** holguras o huecos en el aislante por nivel 0, 1 o 2 (`"huecos_nivel"`),
+     fijaciones metálicas que atraviesan el aislante (`"fijaciones_metalicas"` con λ, sección, cantidad por m² y
+     penetración; no se corrige si λ < 1 o si atraviesan una cavidad vacía; no aplica con chapas en ambos extremos) y
+     techo invertido con XPS (`"techo_invertido"` con la lluvia promedio del periodo de calefacción). La verificación
+     del U máximo usa Uc.
 4. **Solución LOSCAT** vigente (`loscat-e14`). Ojo con la vigencia: la mayoría vence en diciembre de 2026
    (`docs/cambios-fuentes.md`).
 

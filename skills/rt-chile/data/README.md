@@ -35,6 +35,8 @@ Valores numéricos con punto decimal. IDs de fuente en `sources/manifest.yaml`.
 | `nch3308_2024_ez.csv` | Eficacia de distribución del aire (Tabla 5) | `nch3308` | capturas del visor oficial del 2026-12-18 |
 | `nch3308_2024_escape.csv` | Tabla 3 completa: extracción mínima por uso | `nch3308` | capturas del visor oficial del 2026-12-18 |
 | `nch3308_2024_clase_aire.csv` | Tabla 4: clase de aire de campanas y otras fuentes | `nch3308` | capturas del visor oficial del 2026-12-18 |
+| `nch853_2021_conductividades.csv` | Tabla G.1 completa: λ y densidad aparente de 152 materiales | `nch853` | capturas del visor oficial del 2026-12-18 |
+| `nch853_2021_anexos.csv` | Coeficientes del Anexo D (cámaras de aire) y del Anexo F (huecos, fijaciones, techo invertido) | `nch853` | capturas del visor oficial del 2026-12-18 |
 | `nch853_2021_resistencias.csv` | Tablas 7 (Rs), 8 (cámaras no ventiladas) y 9 (entretechos), límites de 5.9.1 y 5.9.3 y valores de 5.10.3 | `nch853` | capturas del visor oficial del 2026-12-18 |
 | `ventilacion_planilla_minvu.csv` | Criterios de las planillas MINVU de ventilación V3.1: redondeo, reparto por recinto seco, abertura útil por l/s y extracción continua | `planilla-ventilacion-nch3309-v31-2018` y `planilla-ventilacion-nch3309-v31` (publicaciones MINVU), con hoja y celda | Lectura de las fórmulas de la planilla + test que reproduce su ejemplo |
 | `pda_otras_exigencias.csv` | Exigencias de los planes que no son de envolvente (p.ej. Temuco Art. 15: vivienda nueva sin calefacción a leña), en palabras propias | `pda-temuco-ds8-2025` (DS 8/2023 MMA, Art. 15, D.O. 07-03-2025 p. 15) | Lectura del texto del decreto; solo artículos confirmados en el PDF |

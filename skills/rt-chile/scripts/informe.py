@@ -665,7 +665,7 @@ def _generar(p: dict, hoy: dt.date | None, carpeta: Path | None) -> str:
                    "planilla MINVU «Análisis higrotérmico» (paridad comprobada con la planilla v2026.07.13).",
                    "- `soluciones.py`: aislante mínimo y alternativas recalculadas; `esquemas.py`: secciones y diagramas de Glaser.",
                    "- `checklist.py`: exigencias C y documentos.", "",
-                   "Las λ y μ las entrega el usuario con su fuente; las que no la tienen se declaran como supuestos (sección 9).", ""]
+                   "Las λ las entrega el usuario con su fuente o salen de la Tabla G.1 de la NCh 853 (capa con `material`); las μ las entrega el usuario; lo que no tiene fuente se declara como supuesto (sección 9).", ""]
     a = _seccion_a(c, z)
     b, cc, d = _seccion_b(c, z), _seccion_c(c, z), _seccion_d(c)
     sol = ["## 8. Soluciones para lo que no cumple", ""] + (c.soluciones or ["No hay incumplimientos calculados que requieran alternativas.", ""])

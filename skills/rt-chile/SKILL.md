@@ -114,7 +114,8 @@ pide lo que falte o déjalo declarado) y corre:
 El informe sigue el formato propuesto del MRT V1.04: portada, descripción con el recorrido de la envolvente,
 metodología, A.1–A.6 (A.5 por UH), B, C, D, soluciones, resumen con supuestos y faltantes, origen de los datos y
 límites. Es un **borrador editable**: no lo presentes como memoria de cálculo ni digas que el proyecto cumple en su
-totalidad. Las λ y μ las entrega el usuario con su fuente; las que no la tienen salen como supuestos.
+totalidad. Las λ las entrega el usuario con su fuente o salen de la Tabla G.1 de la NCh 853 (capa con `"material"` y
+`"densidad"`); las μ las entrega el usuario; lo que no tiene fuente sale como supuesto.
 
 Después de correr `informe.py`, resume en el chat los resultados, cada exigencia con su cita (instrumento + Tabla N),
 y lista lo que queda por acreditar, incluida la condensación (B).
@@ -179,6 +180,8 @@ normativo.
 | `data/nch3309_2022_ventilacion.csv` | Valores de la NCh 3309:2022 que usa el cálculo, con su cláusula |
 | `data/nch3308_2024_ventilacion.csv` | Valores de la NCh 3308:2024 (ventilación natural), con su cláusula |
 | `data/nch3308_2024_tasas.csv`, `_ez.csv`, `_escape.csv`, `_clase_aire.csv` | NCh 3308:2024 Tablas 2, 5, 3 y 4 completas: caudales por persona y por m², eficacia de distribución, extracción y clase de aire |
+| `data/nch853_2021_conductividades.csv` | NCh 853:2021 Tabla G.1: λ de 152 materiales por densidad |
+| `data/nch853_2021_anexos.csv` | NCh 853:2021 Anexos D y F: cámaras con cara reflectante y correcciones ΔU |
 | `data/nch853_2021_resistencias.csv` | NCh 853:2021 Tablas 7, 8 y 9 y 5.9.1, 5.9.3 y 5.10.3: Rs, cámaras de aire, entretechos y espacios no calefaccionados |
 | `data/ventilacion_planilla_minvu.csv` | Criterios de las planillas MINVU de ventilación (reparto, abertura por l/s, extracción continua), con hoja y celda |
 | `data/pda_otras_exigencias.csv` | Otras exigencias de los planes (p. ej. calefacción sin leña), que muestra `scripts/pda.py` |
