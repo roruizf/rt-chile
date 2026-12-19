@@ -1,0 +1,28 @@
+id: ventilacion-entradas-01
+categoria: ventilacion
+critical: true
+pregunta: 'Casa nueva en Santiago (sin PDA de envolvente) con extracción mecánica continua en baño y cocina: ¿es obligatorio
+  poner aireadores en dormitorios y living, o basta con las ventanas?'
+esperado:
+  hechos:
+  - descripcion: 'No es obligatorio por norma: se exige la tasa, no el dispositivo'
+    patrones:
+    - no (es|son) obligatori|no (exige|pide|obliga)|no lo exige
+  - descripcion: Lo que se acredita es el caudal con el informe de tasa
+    patrones:
+    - tasa|caudal
+  - descripcion: Si se usan entradas, cumplen 6.8 de la NCh 3309
+    patrones:
+    - 6[.,]8
+  citas:
+  - NCh\s*3309
+  - DS\s*(N[°º]\s*)?15
+  prohibidos:
+  - (son|es) obligatori[oa]s? (poner|instalar|los aireadores)
+  cierre: true
+rubrica: DS 15 num. 1.D exige la tasa y el informe; la NCh 3309:2022 4.2 no nombra entradas de aire y 6.8 solo condiciona
+  las que forman parte del diseño; el ingreso por recinto seco es criterio DITEC de la planilla. Falla si dice que son obligatorios.
+fuentes:
+- ds15-2024
+- references/exigencias-D-ventilacion.md
+- references/nch3309.md

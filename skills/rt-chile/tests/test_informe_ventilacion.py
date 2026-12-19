@@ -115,3 +115,14 @@ def test_recorrido_muestra_entretecho_aparte():
     txt = gen(elementos=[techo])
     i = txt.index("### 2.3 Recorrido")
     assert "Cielo: entretecho ventilado (lamina_o_tejas_con_fieltro), fuera de la envolvente" in txt[i:txt.index("## 3.")]
+
+
+def test_ejemplo_vivienda_completa_usa_todas_las_claves_nuevas():
+    import yaml
+    p = yaml.safe_load((ROOT / "examples/vivienda-completa.yaml").read_text(encoding="utf-8"))
+    txt = informe.generar(p, HOY)
+    assert "Tasa total de la vivienda" in txt and "| D. Ventilación | Cumple" in txt          # ventilacion
+    assert "Art. 27 N° 4): además de los caudales de la NCh" in txt                          # PDA Temuco
+    assert "U corregido" in txt and "entretecho ventilado (lamina_o_tejas_con_fieltro)" in txt  # Tabla 9 y Anexo F
+    assert "| λ/R de «Lana de vidrio» (Muro de tabiquería) | NCh 853:2021 Anexo G Tabla G.1 |" in txt  # material
+    assert "entre pies derechos (aislante)" in txt and "Pies derechos de pino" in txt         # nombre de sección y nota

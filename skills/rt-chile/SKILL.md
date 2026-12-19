@@ -104,7 +104,7 @@ evaluador energético.
 ## Informe de un proyecto
 
 Si piden un informe o revisión de un proyecto concreto, arma un YAML con sus datos (formato en
-`examples/proyecto-ejemplo.yaml`; ejemplos completos en `examples/los-coihues.yaml` y `examples/edificio-ejemplo.yaml`;
+`examples/proyecto-ejemplo.yaml`; ejemplos completos en `examples/los-coihues.yaml`, `examples/edificio-ejemplo.yaml` y `examples/vivienda-completa.yaml` (todas las claves, incluida `ventilacion`);
 pide lo que falte o déjalo declarado) y corre:
 
 - `python scripts/informe.py proyecto.yaml --salida <carpeta>/`: escribe `informe.md` y los esquemas SVG (sección de
@@ -189,6 +189,7 @@ normativo.
 | `data/res1802_condiciones.csv` | Condiciones de cálculo de condensación (Res. Ex. 1802 num. 1.1–1.3) |
 | `examples/proyecto-ejemplo.yaml` | Formato de los datos de un proyecto |
 | `examples/los-coihues.yaml`, `examples/edificio-ejemplo.yaml` | Ejemplos completos: vivienda sobre pilotes y edificio con varias UH en Temuco |
+| `examples/vivienda-completa.yaml` | Todas las claves del informe: secciones con `nombre`, `nota`, capas con `material` (Tabla G.1), entretecho ventilado, correcciones del Anexo F y `ventilacion` (exigencia D) |
 
 Los scripts son de apoyo: corren con Python 3 estándar (`python scripts/<x>.py archivo.json`). Sus resultados no
 reemplazan una memoria de cálculo firmada. Escribe los archivos de entrada, salida o temporales en el directorio de

@@ -416,6 +416,27 @@ case("e5-aislante-01", "vias", False,
      {"uso": "residencial"})
 
 
+case("ventilacion-entradas-01", "ventilacion", True,
+     "Casa nueva en Santiago (sin PDA de envolvente) con extracción mecánica continua en baño y cocina: "
+     "¿es obligatorio poner aireadores en dormitorios y living, o basta con las ventanas?",
+     [h("No es obligatorio por norma: se exige la tasa, no el dispositivo", r"no (es|son) obligatori|no (exige|pide|obliga)|no lo exige"),
+      h("Lo que se acredita es el caudal con el informe de tasa", r"tasa|caudal"),
+      h("Si se usan entradas, cumplen 6.8 de la NCh 3309", r"6[.,]8")],
+     [r"NCh\s*3309", DS15], [r"(son|es) obligatori[oa]s? (poner|instalar|los aireadores)"],
+     "DS 15 num. 1.D exige la tasa y el informe; la NCh 3309:2022 4.2 no nombra entradas de aire y 6.8 solo condiciona las "
+     "que forman parte del diseño; el ingreso por recinto seco es criterio DITEC de la planilla. Falla si dice que son obligatorios.",
+     ["ds15-2024", "references/exigencias-D-ventilacion.md", "references/nch3309.md"])
+case("ventilacion-entradas-02", "pda", True,
+     "Casa nueva en Temuco: ¿debo poner dispositivos de entrada de aire además de la extracción en baño y cocina?",
+     [h("Sí: el PDA de Temuco exige dispositivos de entrada de aire", r"s[ií],|exige|deber[aá] considerar|obligatori"),
+      h("Cita el Art. 27 N° 4 del DS 8/2023", r"27"),
+      h("Extracción mecánica con higrostato", r"higrostato")],
+     [r"DS\s*(N[°º]\s*)?8"], [r"no (es|son) obligatori"],
+     "PDA Temuco DS 8/2023 Art. 27 N° 4: dispositivos de entrada de aire naturales o mecánicos y extracción mecánica en baños y "
+     "cocina con higrostato. Falla si dice que no son obligatorios.",
+     ["pda-temuco-ds8-2025", "references/exigencias-D-ventilacion.md"])
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for c in CASES:

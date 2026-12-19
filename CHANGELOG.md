@@ -35,6 +35,9 @@ Versionado semántico. Criterios en [docs/mantencion.md](docs/mantencion.md).
 - `data/pda_ventilacion.csv` y `pda.ventilacion_plan()`: en los 11 planes con envolvente, si el plan exige
   dispositivos de entrada de aire (Temuco y Quillota) o deja elegir entradas naturales o mecánicas (los otros nueve),
   con su artículo y los puntos mínimos de extracción. `pda.py` e `informe.py` (sección D) lo muestran.
+- `examples/vivienda-completa.yaml`: vivienda ficticia en Temuco con todas las claves del informe (secciones con
+  `nombre`, `nota`, `material`, entretecho ventilado, Anexo F y `ventilacion`).
+- Casos de eval `ventilacion-entradas-01` y `-02` (entradas de aire fuera de PDA y en Temuco).
 - Referencias `nch3308.md`, `nch3309.md` y `exigencias-D-ventilacion.md`; ampliadas `exigencias-A-envolvente.md` y
   `exigencias-B-condensacion.md`.
 

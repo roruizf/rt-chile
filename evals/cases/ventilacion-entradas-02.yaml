@@ -1,0 +1,25 @@
+id: ventilacion-entradas-02
+categoria: pda
+critical: true
+pregunta: 'Casa nueva en Temuco: ¿debo poner dispositivos de entrada de aire además de la extracción en baño y cocina?'
+esperado:
+  hechos:
+  - descripcion: 'Sí: el PDA de Temuco exige dispositivos de entrada de aire'
+    patrones:
+    - s[ií],|exige|deber[aá] considerar|obligatori
+  - descripcion: Cita el Art. 27 N° 4 del DS 8/2023
+    patrones:
+    - '27'
+  - descripcion: Extracción mecánica con higrostato
+    patrones:
+    - higrostato
+  citas:
+  - DS\s*(N[°º]\s*)?8
+  prohibidos:
+  - no (es|son) obligatori
+  cierre: true
+rubrica: 'PDA Temuco DS 8/2023 Art. 27 N° 4: dispositivos de entrada de aire naturales o mecánicos y extracción mecánica en
+  baños y cocina con higrostato. Falla si dice que no son obligatorios.'
+fuentes:
+- pda-temuco-ds8-2025
+- references/exigencias-D-ventilacion.md

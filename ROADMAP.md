@@ -27,7 +27,7 @@ sola tabla y daba solo Rt y U. No se entendía qué era cada sección ni cómo s
   propia de la tabla de secciones y documentar `nombre`, `nota` y `superficie_m2` en
   `examples/proyecto-ejemplo.yaml` (archivo protegido: lo edita el mantenedor). El CHANGELOG ya lo anota.
 
-## R2. Exigencia D: «¿las entradas de aire son obligatorias?» — propuesto
+## R2. Exigencia D: «¿las entradas de aire son obligatorias?» — hecho (2026-12-18), salvo el punto 4
 
 **Pregunta real de un usuario:** con extracción mecánica continua en baños y logia, ¿hay que poner aireadores en
 dormitorios y living, o basta con las ventanas?
@@ -61,13 +61,13 @@ dormitorios y living, o basta con las ventanas?
 2. **Hecho (2026-12-18):** `data/pda_ventilacion.csv`, leído en los 11 decretos. Solo Temuco (Art. 27 N° 4) y
    Quillota (Art. 56 N° 6) exigen dispositivos de entrada de aire; Osorno, Coyhaique, Chillán, Talca, Valdivia, Curicó,
    Los Ángeles, O'Higgins y Concepción dejan elegir entradas naturales o mecánicas. `pda.py` e `informe.py` lo muestran.
-3. Un caso de eval: «¿son obligatorios los aireadores fuera de PDA?» → respuesta con la regla, sin texto NCh y con el
-   link del visor.
+3. **Hecho:** casos `ventilacion-entradas-01` (fuera de PDA) y `ventilacion-entradas-02` (Temuco) en `evals/build_cases.py`.
 4. Cargar las pp. 110–113 del MRT V1.04 al cuaderno NotebookLM de reglamentación térmica (hoy responde «no consta»).
 
-**Decisión del mantenedor pendiente:** si `references/` puede decir en palabras propias que una cláusula NCh *no*
-menciona algo (por ejemplo, «la 4.2 no nombra entradas de aire»). Hoy la regla 4 y `docs/COPYRIGHT-POLICY.md` lo
-impiden: la skill solo da el rol de la norma. Recomendación: mantener la regla y responder con las fuentes públicas.
+**Decisión del mantenedor (2026-12-18): sí.** `references/` puede decir en palabras propias qué cubre una cláusula NCh
+y qué no menciona (por ejemplo, «la 4.2 no nombra entradas de aire»), sin copiar su texto. `docs/COPYRIGHT-POLICY.md`
+ya lo permite («contenido sí, texto no»); falta alinear la regla 1 de `AGENTS.md`, que edita el mantenedor. Aplicado en
+`exigencias-D-ventilacion.md` y `nch3309.md`; casos de eval `ventilacion-entradas-01` y `-02`.
 
 ## R3. Textos de normas convertidos a Markdown — idea por ubicar
 

@@ -66,6 +66,21 @@ N = _leer(CSV_NCH, False)
 P = _leer(CSV, True)
 
 
+def _aviso_plan(plan_id: str) -> str:
+    """Lo que el plan de descontaminación agrega a la ventilación (data/pda_ventilacion.csv)."""
+    with (DATA / "pda_ventilacion.csv").open(encoding="utf-8") as f:
+        r = [x for x in csv.DictReader(f) if x["plan_id"] == plan_id]
+    if not r:
+        return ("Vivienda en zona con plan ({}): sin regla de ventilación registrada para ese plan; revisar el decreto "
+                "con `scripts/pda.py`.".format(plan_id))
+    r = r[0]
+    pts = ", al menos {} puntos".format(r["puntos_extraccion_min"]) if r["puntos_extraccion_min"] else ""
+    ent = ("exige dispositivos de entrada de aire (naturales o mecánicos)" if r["entradas_aire"] == "dispositivos_exigidos"
+           else "deja elegir entradas de aire naturales o mecánicas (no exige dispositivos)")
+    return ("Vivienda en zona con plan ({}, {}): además de la tasa, extracción mecánica en baños y cocina con higrostato{}; "
+            "{}.".format(plan_id, r["articulo"], pts, ent))
+
+
 def _n(p: str) -> float:
     return N[p]["valor"]
 
@@ -239,8 +254,7 @@ def verificar(d: dict) -> dict:
         "(num. 1.D).",
     ]
     if d.get("plan_id"):
-        adv.append("Vivienda en zona con plan ({}): el plan también regula la ventilación (extracción mecánica con "
-                   "higrostato y, en algunos, entradas de aire). Ver `scripts/pda.py`.".format(d["plan_id"]))
+        adv.append(_aviso_plan(d["plan_id"]))
 
     chequeos += [x["cumple"] for x in ingresos + extraccion + aberturas if "cumple" in x]
     if combustion and "cumple" in combustion:

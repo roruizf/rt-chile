@@ -1,0 +1,66 @@
+# Vivienda ficticia en Temuco que muestra todas las claves de datos que usa scripts/informe.py, incluidas las nuevas:
+#   - `nombre` en cada sección de un elemento heterogéneo, `nota` y `superficie_m2` en el elemento;
+#   - capas con `material` (y `densidad` si la tabla trae varias): la λ sale de la NCh 853:2021 Tabla G.1;
+#   - opciones de cálculo de U de la NCh 853: `entretecho_ventilado` (Tabla 9), `huecos_nivel` (Anexo F);
+#   - `ventilacion`: datos para el cálculo de apoyo de la exigencia D (NCh 3309:2022) con `ventilacion.py`.
+# Las μ no se declaran a propósito: el informe las pide como dato faltante en la sección B (no se suponen). Agrégalas
+# con su fuente (`mu` y `fuente_mu`) para calcular la condensación intersticial.
+# Uso: python scripts/informe.py examples/vivienda-completa.yaml --salida informe-vivienda-completa/
+nombre: "Vivienda completa de ejemplo (ficticia)"
+uso: residencial
+comuna: "Temuco"
+proposito: permiso
+edificacion:
+  descripcion: "Vivienda unifamiliar de un piso, tabiquería de madera, techumbre con entretecho ventilado"
+  superficie_util_m2: 68.5
+  pisos: 1
+  viviendas: 1
+recintos:
+  - {nombre: "Estar-comedor", tipo: vivienda, dentro_envolvente: true, uh: UH-1}
+  - {nombre: "Cocina", tipo: vivienda, dentro_envolvente: true, uh: UH-1}
+  - {nombre: "Dormitorio principal", tipo: vivienda, dentro_envolvente: true, uh: UH-1}
+  - {nombre: "Dormitorio 2", tipo: vivienda, dentro_envolvente: true, uh: UH-1}
+  - {nombre: "Dormitorio 3", tipo: vivienda, dentro_envolvente: true, uh: UH-1}
+  - {nombre: "Baño", tipo: vivienda, dentro_envolvente: true, uh: UH-1}
+  - {nombre: "Entretecho", tipo: no_habitable, dentro_envolvente: false, motivo: "ventilado al exterior"}
+elementos:
+  - id: muro-tabique
+    nombre: "Muro de tabiquería"
+    elemento: muro
+    superficie_m2: 92
+    nota: "Pies derechos de pino cada 0,60 m: la madera ocupa alrededor del 12 % de la superficie."
+    secciones:
+      - nombre: "entre pies derechos (aislante)"
+        fraccion: 0.88
+        capas:
+          - {nombre: "Yeso-cartón", material: "Yeso-cartón", densidad: 650, e_m: 0.015}
+          - {nombre: "Lana de vidrio", material: "Lana de vidrio", e_m: 0.09, aislante: true}
+          - {nombre: "Tablero de partículas", material: "Tablero aglomerado de partículas", densidad: 650, e_m: 0.015}
+          - {nombre: "Fibrocemento", material: "Fibrocemento", densidad: 1135, e_m: 0.008}
+      - nombre: "pie derecho (madera)"
+        fraccion: 0.12
+        capas:
+          - {nombre: "Yeso-cartón", material: "Yeso-cartón", densidad: 650, e_m: 0.015}
+          - {nombre: "Pino", material: "Madera pino insigne", e_m: 0.09}
+          - {nombre: "Tablero de partículas", material: "Tablero aglomerado de partículas", densidad: 650, e_m: 0.015}
+          - {nombre: "Fibrocemento", material: "Fibrocemento", densidad: 1135, e_m: 0.008}
+  - id: cielo
+    nombre: "Cielo bajo entretecho ventilado"
+    elemento: techumbre
+    superficie_m2: 72
+    entretecho_ventilado: lamina_o_tejas_con_fieltro
+    huecos_nivel: 1
+    capas:
+      - {nombre: "Yeso-cartón", material: "Yeso-cartón", densidad: 650, e_m: 0.015}
+      - {nombre: "Lana de vidrio", material: "Lana de vidrio", e_m: 0.20, aislante: true}
+ventilacion:
+  dormitorios: 3
+  banos: 1
+  regimen: continuo
+  cocina: {abierta: false, volumen_m3: 18.0}
+  ventilacion_general: {tipo: extraccion, mecanica: true, caudal_ls: 30}
+  extractores_m3h: {bano: 54, cocina: 120}
+  ingresos_cm2: {dormitorio_principal: 44, dormitorio_simple: 44, estar_comedor: 44}
+  recintos:
+    - {nombre: "Dormitorio principal", tipo: habitable, superficie_m2: 12.5, abertura_operable_m2: 0.9}
+  plan_id: pda-temuco-ds8-2025

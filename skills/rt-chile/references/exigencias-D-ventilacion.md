@@ -21,7 +21,7 @@ En **viviendas en zona PDA**, los 11 planes con envolvente regulan la ventilaci�
 **¿Entradas de aire obligatorias?** El DS 15 (num. 1.D) exige la tasa y el informe que la acredita, no un dispositivo.
 En zona PDA, solo Temuco (DS 8/2023 Art. 27 N° 4) y Quillota (DS 18/2023 Art. 56 N° 6) exigen dispositivos de entrada
 de aire; los otros nueve planes con envolvente piden salida mecánica y dejan elegir entradas naturales o mecánicas.
-Fuera de PDA, una ventana o la infiltración sirven si el informe de tasa demuestra el caudal (MRT V1.04 §3.6). Tabla
+La NCh 3309:2022 tampoco los exige: la 4.2 describe el sistema por sus ventiladores, conductos y controles y no nombra entradas de aire, y la 6.8 solo pone condiciones a las entradas que forman parte del diseño (leído el 2026-12-18). Un ingreso por recinto seco es un criterio DITEC de la planilla MINVU, no de la norma. Fuera de PDA, una ventana o la infiltración sirven si el informe de tasa demuestra el caudal (MRT V1.04 §3.6). Tabla
 por plan: `data/pda_ventilacion.csv` (revisada en el texto de cada decreto el 2026-12-18).
 
 ## 2. Cómo se acredita
