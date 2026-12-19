@@ -19,7 +19,8 @@ Versionado semántico. Criterios en [docs/mantencion.md](docs/mantencion.md).
   mobiliario adosado (Rsi 0,25).
 - `informe.py`: la sección D calcula la ventilación con `ventilacion.py` cuando el proyecto trae `ventilacion`; la
   sección A pasa las opciones nuevas de `u_check.py` y muestra el U corregido; la sección B informa todas las secciones.
-  Corrección: `_num` con 0 decimales mostraba 40 como «4».
+  Corrección: `_num` con 0 decimales mostraba 40 como «4». La vía R100 se rotula como alternativa y el recorrido de
+  la envolvente muestra el entretecho ventilado o el espacio no calefaccionado (ROADMAP R4).
 
 ### Agregado
 

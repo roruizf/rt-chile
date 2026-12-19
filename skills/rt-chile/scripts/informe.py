@@ -241,6 +241,17 @@ def _recorrido(c: _Ctx) -> list[str]:
     else:
         c.faltantes.append("Recorrido de la envolvente: recintos dentro y fuera, con su motivo (MRT V1.04 Tabla 50).")
         out.append("Sin recintos declarados.")
+    no_calef = [(e, k) for e in (p.get("elementos") or []) for k in ("entretecho_ventilado", "espacio_no_calefaccionado")
+                if e.get(k)]
+    if no_calef:
+        out += ["", "**Espacios fuera de la envolvente que modifican el cálculo** (NCh 853:2021; el elemento verificado es el "
+                "que separa el espacio calefaccionado):", ""]
+        for e, k in no_calef:
+            nombre = e.get("nombre") or NOMBRE.get(e.get("elemento"), e.get("elemento", "elemento"))
+            out.append(f"- {nombre}: " + (f"entretecho ventilado ({e[k]}), fuera de la envolvente; se suma su resistencia "
+                                          "(Tabla 9)." if k == "entretecho_ventilado" else
+                                          "espacio no calefaccionado contiguo, fuera de la envolvente; se suma su "
+                                          "resistencia (5.10.3)."))
     planos = p.get("planos") or []
     if planos:
         out += ["", "**Planos o esquemas del recorrido:**", ""]
@@ -380,7 +391,8 @@ def _seccion_a(c: _Ctx, z: dict) -> list[str]:
                               f"U corregido = **{_num(calc['U_corregido'])}** W/m²K.")
                 bloque.append("")
             if "R100_exigido" in calc:
-                bloque.append(f"Vía R100: aislante {_num(calc['R100_aislante'])} frente a {_num(calc['R100_exigido'])} "
+                bloque.append(f"Vía alternativa R100 (basta cumplir una vía, U o R100; criterio declarado: se toma la sección "
+                              f"con menos aislante): aislante {_num(calc['R100_aislante'])} frente a {_num(calc['R100_exigido'])} "
                               f"({calc['fuente_r100']}): {_estado(calc['cumple_r100'])}.")
             ruta = c.svg(f"{e['_id']}-seccion.svg", emod.seccion_svg({"elemento": el, "secciones": secs}, nombre))
             if ruta:

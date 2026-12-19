@@ -101,3 +101,17 @@ def test_informe_temuco_avisa_dispositivos_de_entrada():
     assert "Art. 27 N° 4): además de los caudales de la NCh" in txt and "exige dispositivos de entrada de aire" in txt
     txt = informe.generar({"nombre": "P", "uso": "residencial", "comuna": "Osorno"}, HOY)
     assert "al menos 2 puntos de extracción" in txt and "no exige dispositivos" in txt
+
+
+def test_r100_se_rotula_como_via_alternativa():
+    muro = {"elemento": "muro", "capas": [{"nombre": "aislante", "e_m": 0.1, "lambda": 0.04, "fuente": "ficha", "aislante": True}]}
+    txt = gen(elementos=[muro])
+    assert "Vía alternativa R100 (basta cumplir una vía, U o R100" in txt
+
+
+def test_recorrido_muestra_entretecho_aparte():
+    techo = {"elemento": "techumbre", "nombre": "Cielo", "entretecho_ventilado": "lamina_o_tejas_con_fieltro",
+             "capas": [{"nombre": "lana", "e_m": 0.1, "lambda": 0.04, "fuente": "ficha"}]}
+    txt = gen(elementos=[techo])
+    i = txt.index("### 2.3 Recorrido")
+    assert "Cielo: entretecho ventilado (lamina_o_tejas_con_fieltro), fuera de la envolvente" in txt[i:txt.index("## 3.")]

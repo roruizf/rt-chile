@@ -79,10 +79,10 @@ ninguna trata normas). Si se usa una de ellas o se crea otra:
 - de cada cláusula verificada se registra solo código, edición, número de cláusula y fecha de lectura en
   `references/normas-nch.md`.
 
-## R4. Detalles del informe que confunden — propuesto
+## R4. Detalles del informe que confunden — hecho (2026-12-18)
 
-1. «Vía R100: … No cumple» aparece aunque el elemento cumple por U. Rotularlo como vía alternativa y decir que basta
-   una vía. Hoy manda la sección con menos aislante, que es un criterio declarado.
+1. **Hecho:** el informe rotula «Vía alternativa R100 (basta cumplir una vía, U o R100; criterio declarado: se toma la
+   sección con menos aislante)».
 2. Techumbre bajo un entretecho ventilado: **hecho en el cálculo** (2026-12-18). `u_check.py` e `informe.py`
-   aceptan `"entretecho_ventilado"` (NCh 853:2021 Tabla 9) y `"espacio_no_calefaccionado"` (5.10.3). Falta mostrar
-   el entretecho como zona aparte en el recorrido de la envolvente.
+   aceptan `"entretecho_ventilado"` (NCh 853:2021 Tabla 9) y `"espacio_no_calefaccionado"` (5.10.3), y el recorrido
+   de la envolvente (2.3) los muestra como espacios fuera de la envolvente.
