@@ -4,7 +4,7 @@ Lo que viene, con su estado. El historial de lo hecho está en `CHANGELOG.md`; e
 `robert-os/tools/rt-chile/backlog.md`. Origen de esta lista: el uso de la skill en un proyecto de vivienda
 (2026-12-18). Ningún dato de proyectos entra a la skill.
 
-## R1. Tabla de secciones y cálculo ponderado en el informe — hecho, sin commit
+## R1. Tabla de secciones y cálculo ponderado en el informe — hecho (commit 23ddb1f)
 
 **Problema:** en un elemento con madera entre el aislante, `informe.py` listaba las capas de todas las secciones en una
 sola tabla y daba solo Rt y U. No se entendía qué era cada sección ni cómo salía el U.
@@ -23,9 +23,9 @@ sola tabla y daba solo Rt y U. No se entendía qué era cada sección ni cómo s
 - Los supuestos de una capa sin fuente ya no se repiten una vez por sección.
 - Se editó primero la copia instalada en `~/.claude/skills/rt-chile` y luego se copió al repo. Pruebas:
   `.venv/bin/python -m pytest -q skills/rt-chile/tests` → 328 passed (2026-12-18). Los 3 ejemplos de `examples/`
-  generan su informe. **Falta:** correr `python evals/run.py`, agregar una prueba propia de la tabla de secciones,
-  documentar `nombre`, `nota` y `superficie_m2` en `examples/proyecto-ejemplo.yaml` y anotar el cambio en el
-  CHANGELOG (versión 1.3.0).
+  generan su informe. **Falta:** correr `python evals/run.py` (con autorización del mantenedor), agregar una prueba
+  propia de la tabla de secciones y documentar `nombre`, `nota` y `superficie_m2` en
+  `examples/proyecto-ejemplo.yaml` (archivo protegido: lo edita el mantenedor). El CHANGELOG ya lo anota.
 
 ## R2. Exigencia D: «¿las entradas de aire son obligatorias?» — propuesto
 
@@ -82,5 +82,6 @@ ninguna trata normas). Si se usa una de ellas o se crea otra:
 
 1. «Vía R100: … No cumple» aparece aunque el elemento cumple por U. Rotularlo como vía alternativa y decir que basta
    una vía. Hoy manda la sección con menos aislante, que es un criterio declarado.
-2. Techumbre bajo un entretecho ventilado: hoy usa Rse 0,04, del lado seguro. Permitir declarar el lado exterior
-   como entretecho ventilado, con su fuente, y mostrar la zona aparte en el recorrido de la envolvente.
+2. Techumbre bajo un entretecho ventilado: **hecho en el cálculo** (2026-12-18). `u_check.py` e `informe.py`
+   aceptan `"entretecho_ventilado"` (NCh 853:2021 Tabla 9) y `"espacio_no_calefaccionado"` (5.10.3). Falta mostrar
+   el entretecho como zona aparte en el recorrido de la envolvente.

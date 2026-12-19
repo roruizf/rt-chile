@@ -10,6 +10,29 @@ Versionado semántico. Criterios en [docs/mantencion.md](docs/mantencion.md).
   tabla por sección (nombre, fracción, Rt y U) y el cálculo ponderado con los límites superior e inferior (Res. Ex.
   1802 num. 3). Claves opcionales `nombre` (sección), `nota` y `superficie_m2` (elemento). Los supuestos de una capa
   sin fuente ya no se repiten por sección. Sin cambios en los resultados. Detalle en `ROADMAP.md` R1.
+- `u_check.py` (NCh 853:2021): λ por `material` desde la Tabla G.1; cámaras de aire por Tabla 8 o por el Anexo D
+  (emisividades, foil, cámaras angostas D.4); entretecho ventilado (Tabla 9), espacio no calefaccionado (5.10.3) y
+  cámara ligeramente ventilada (5.9.3); correcciones del Anexo F (huecos, fijaciones metálicas, techo invertido con
+  lluvia por defecto de la Tabla B.7); capas de espesor variable (Anexo E); avisos de las condiciones de 5.9.1.
+  Con correcciones, «cumple» usa el U corregido.
+- `condensacion.py` (NCh 1973:2014): revisa todas las secciones, divide las capas gruesas en subcapas y admite
+  mobiliario adosado (Rsi 0,25).
+- `informe.py`: la sección D calcula la ventilación con `ventilacion.py` cuando el proyecto trae `ventilacion`; la
+  sección A pasa las opciones nuevas de `u_check.py` y muestra el U corregido; la sección B informa todas las secciones.
+  Corrección: `_num` con 0 decimales mostraba 40 como «4».
+
+### Agregado
+
+- `scripts/ventilacion.py`: tasa de ventilación de vivienda según NCh 3309:2022 (tasa total, extracción local de la
+  Tabla 6, ingresos con el criterio DITEC de la planilla MINVU, aberturas operables y combustión) y de educación
+  según NCh 3308:2024 (`--educacion`: Rp, Ra, Ez, Voz, Vot, extracción de la Tabla 3 y ventilación natural).
+- Datos con cita `verified`, transcritos del visor oficial como tablas propias de valores:
+  `nch3309_2022_ventilacion.csv`, `ventilacion_planilla_minvu.csv`, `nch3308_2024_tasas.csv` (Tabla 2),
+  `nch3308_2024_escape.csv` (Tabla 3), `nch3308_2024_clase_aire.csv` (Tabla 4), `nch3308_2024_ez.csv` (Tabla 5),
+  `nch3308_2024_ventilacion.csv`, `nch853_2021_resistencias.csv` (Tablas 7, 8 y 9), `nch853_2021_conductividades.csv`
+  (Tabla G.1) y `nch853_2021_anexos.csv` (Anexos B, D, E y F). Ningún CSV existente cambió.
+- Referencias `nch3308.md`, `nch3309.md` y `exigencias-D-ventilacion.md`; ampliadas `exigencias-A-envolvente.md` y
+  `exigencias-B-condensacion.md`.
 
 ## [1.2.0] — 2026-11-30
 
