@@ -60,8 +60,9 @@ pero debe declarar "edición oficial: pendiente" (`normas-nch.md`).
 - **`scripts/ventilacion.py`** calcula con la NCh 3309:2022: tasa total (4.1.1–4.1.2), sistema general mecánico
   (4.1), extracción por demanda (Tabla 5) o continua, cocina abierta (5.1), aberturas operables (6.6) y límite con
   aparatos de combustión (6.4.2). Además reparte el caudal por recinto seco y da la abertura útil de cada ingreso de
-  aire, con el criterio de la planilla MINVU (reproduce su ejemplo 2018). La extracción continua usa los valores de la
-  planilla 2018, porque la Tabla 6 de la norma no se pudo leer. Sirve para diseñar y como base del informe de tasa; no
+  aire, con el criterio de la planilla MINVU (reproduce su ejemplo 2018). La extracción continua usa la Tabla 6 de la
+  norma (coincide con la planilla 2018). En educación, `ventilacion.py --educacion` aplica la NCh 3308:2024 con sus
+  Tablas 2, 3 y 5 (`nch3308.md`). Sirve para diseñar y como base del informe de tasa; no
   reemplaza la medición del caudal instalado (4.3) ni la firma del profesional.
 - **Ojo con la copia PDAO de la planilla:** su celda E29 usa 0.015 l/s por m², diez veces menos que la versión 2018
   y que la NCh 3309:2022 (4.1.1) (C35). Con esa copia el caudal sale bajo (54 m² y 3 dormitorios: 15 l/s en vez de

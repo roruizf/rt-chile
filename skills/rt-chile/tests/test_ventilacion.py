@@ -136,3 +136,10 @@ def test_cli(tmp_path):
     out = subprocess.run([sys.executable, str(SKILL / "scripts" / "ventilacion.py"), str(p)],
                          capture_output=True, text=True, check=True).stdout
     assert json.loads(out)["caudal_planilla_ls"] == 23
+
+
+def test_extraccion_continua_usa_tabla_6_nch3309():
+    r = v.verificar(dict(EJEMPLO_2018))
+    citas = {e["recinto"]: e["fuente"] for e in r["extraccion"]}
+    assert "Tabla 6" in citas["bano"] and "Tabla 6" in citas["cocina"]
+    assert not any("no es legible" in a for a in r["advertencias"])

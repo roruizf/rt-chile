@@ -177,7 +177,9 @@ normativo.
 | `scripts/informe.py` | Informe de un proyecto en el orden del MRT (reúne los scripts anteriores); `--salida <carpeta>/` |
 | `scripts/ventilacion.py` | Ventilación de la vivienda según NCh 3309:2022: tasa, extracción, aberturas operables, combustión e ingresos de aire (reparto DITEC) |
 | `data/nch3309_2022_ventilacion.csv` | Valores de la NCh 3309:2022 que usa el cálculo, con su cláusula |
-| `data/nch3308_2024_ventilacion.csv` | Valores legibles de la NCh 3308:2024 (ventilación natural), con su cláusula |
+| `data/nch3308_2024_ventilacion.csv` | Valores de la NCh 3308:2024 (ventilación natural), con su cláusula |
+| `data/nch3308_2024_tasas.csv`, `_ez.csv`, `_escape.csv` | NCh 3308:2024 Tablas 2, 5 y 3: caudales por persona y por m², eficacia de distribución y extracción, para colegios |
+| `data/nch853_2021_resistencias.csv` | NCh 853:2021 Tablas 8 y 9: R de cámaras de aire y de entretechos ventilados |
 | `data/ventilacion_planilla_minvu.csv` | Criterios de las planillas MINVU de ventilación (reparto, abertura por l/s, extracción continua), con hoja y celda |
 | `data/pda_otras_exigencias.csv` | Otras exigencias de los planes (p. ej. calefacción sin leña), que muestra `scripts/pda.py` |
 | `data/ventanas_techumbre_ds15.csv` | U máx. de ventanas en techumbre (DS 15 num. 1.A.5 y 2.A.5) |

@@ -3,8 +3,7 @@
 Qué calcula:
 - Tasa de ventilación total de la vivienda (NCh 3309:2022, 4.1.1 y 4.1.2) y verificación del sistema general (4.1):
   continuo, con al menos un componente mecánico; la extracción local continua puede contarse (4.2).
-- Extracción local en cocina y baños (5.1; Tabla 5 si es por demanda). La extracción continua usa los valores de la
-  planilla MINVU 2018, porque la Tabla 6 no es legible en la copia de trabajo.
+- Extracción local en cocina y baños (5.1): Tabla 5 si es por demanda, Tabla 6 si es continua (5.3.2).
 - Aberturas operables por recinto (6.6), límite de extracción con aparatos de combustión (6.4.2) y condiciones de las
   entradas de aire del diseño (6.8).
 - Reparto del caudal en los recintos secos y abertura útil de cada dispositivo de ingreso: es un criterio DITEC de
@@ -30,11 +29,13 @@ Salida: JSON. Es una herramienta de apoyo: no reemplaza el informe de tasa que f
 Educación (num. 2.D, NCh 3308:2024, procedimiento de tasa de ventilación 6.2): python ventilacion.py --educacion x.json
   {"sistema": "zona_unica" | "aire_exterior_100",
    "recintos": [{"nombre": "Sala 1", "superficie_m2": 56, "personas": 36,
-                 "rp_ls_persona": ..., "ra_ls_m2": ..., "ez": ...,          # de las Tablas 2 y 5 de la norma (visor)
+                 "categoria": "aula_9_mas",           # Tabla 2: data/nch3308_2024_tasas.csv (o rp_ls_persona y ra_ls_m2)
+                 "distribucion": "techo_aire_frio",   # Tabla 5: data/nch3308_2024_ez.csv (o "ez")
+                 "extraccion": {"categoria": "bano_publico", "unidades": 4, "tasa": "baja" | "alta"},  # Tabla 3
                  "ventilacion_natural": {"aberturas": "un_lado" | "dos_lados" | "esquina", "altura_cielo_m": 2.6,
                                          "profundidad_m": 7}}]}
-  Rp, Ra y Ez no vienen en la skill (las tablas no son legibles en la copia de trabajo): sin ellos el recinto queda
-  «pendiente». Ver `references/nch3308.md`.
+  Sin "personas" se usa la densidad de la Tabla 2 (excepción 2 de 6.2.1.1.7). Un recinto ventilado naturalmente
+  sin "distribucion" usa el caudal de la zona de respiración (6.4.1.6). Ver `references/nch3308.md`.
 """
 from __future__ import annotations
 
@@ -117,8 +118,8 @@ def _cocina(regimen: str, cocina: dict) -> tuple:
     if regimen == "continuo":
         if cocina.get("volumen_m3") is None:
             raise ValueError("con extracción continua falta cocina.volumen_m3")
-        q = _p("extraccion_cocina_renovaciones", "continuo") * float(cocina["volumen_m3"]) / 3.6
-        return q, P[("extraccion_cocina_renovaciones", "continuo")]["cita"]
+        q = _n("extraccion_continua_cocina_cerrada_renovaciones") * float(cocina["volumen_m3"]) / 3.6
+        return q, N["extraccion_continua_cocina_cerrada_renovaciones"]["cita"]
     if cocina.get("extractor", "campana") == "campana":
         return _n("extraccion_demanda_cocina_campana"), N["extraccion_demanda_cocina_campana"]["cita"]
     q = _n("extraccion_demanda_cocina_otro")
@@ -172,7 +173,7 @@ def verificar(d: dict) -> dict:
     general = {"exigido_ls": total["caudal_ls"], "fuente": "NCh 3309:2022 4.1 y 4.2"}
     q_local_continua = 0.0
     if regimen == "continuo":
-        q_local_continua = banos * _p("extraccion_bano", "continuo")
+        q_local_continua = banos * _n("extraccion_continua_bano")
     if gen:
         caudal = float(gen.get("caudal_ls", 0.0))
         general.update({"tipo": gen.get("tipo"), "mecanica": bool(gen.get("mecanica")), "proyectado_ls": caudal,
@@ -194,9 +195,7 @@ def verificar(d: dict) -> dict:
     # Extracción local (5)
     q_cocina, cita_cocina = _cocina(regimen, cocina)
     if regimen == "continuo":
-        q_bano, cita_bano = _p("extraccion_bano", "continuo"), P[("extraccion_bano", "continuo")]["cita"]
-        adv.append("Extracción continua: valores de la planilla MINVU 2018 (la Tabla 6 de la NCh 3309:2022 no es "
-                   "legible en la copia de trabajo). Confirmar en el visor.")
+        q_bano, cita_bano = _n("extraccion_continua_bano"), N["extraccion_continua_bano"]["cita"]
     else:
         q_bano, cita_bano = _n("extraccion_demanda_bano"), N["extraccion_demanda_bano"]["cita"]
     extraccion = [_extraccion("bano", banos, q_bano, ext.get("bano"), cita_bano),
@@ -268,6 +267,9 @@ def verificar(d: dict) -> dict:
 
 
 CSV_3308 = "nch3308_2024_ventilacion.csv"
+CSV_3308_TASAS = "nch3308_2024_tasas.csv"
+CSV_3308_EZ = "nch3308_2024_ez.csv"
+CSV_3308_ESCAPE = "nch3308_2024_escape.csv"
 
 
 def _leer_3308() -> dict:
@@ -276,9 +278,38 @@ def _leer_3308() -> dict:
                 for r in csv.DictReader(f)}
 
 
+def _tabla(nombre: str, clave: str) -> dict:
+    with (DATA / nombre).open(encoding="utf-8") as f:
+        return {r[clave]: r for r in csv.DictReader(f)}
+
+
+def _num(x):
+    return None if x in (None, "") else float(x)
+
+
+def _extraccion_edu(x: dict, e: dict, escape: dict) -> dict:
+    fila = escape.get(e.get("categoria"))
+    if fila is None:
+        raise ValueError("extraccion.categoria desconocida: {} (ver {})".format(e.get("categoria"), CSV_3308_ESCAPE))
+    if _num(fila["ls_m2"]) is not None:
+        q = _num(fila["ls_m2"]) * x["superficie_m2"]
+    else:
+        unidades = float(e.get("unidades", 0))
+        if unidades <= 0:
+            raise ValueError("extraccion.unidades > 0 para {}".format(fila["categoria"]))
+        q = _num(fila["ls_unidad_alta"] if e.get("tasa") == "alta" else fila["ls_unidad"]) * unidades
+    r = {"categoria": fila["categoria"], "requerido_ls": round(q, 2), "clase_aire": fila["clase_aire"],
+         "fuente": "NCh 3308:2024 " + fila["clausula"]}
+    if e.get("proyectado_ls") is not None:
+        r.update({"proyectado_ls": float(e["proyectado_ls"]), "cumple": float(e["proyectado_ls"]) + EPS >= q})
+    return r
+
+
 def verificar_educacion(d: dict) -> dict:
     """Caudal de aire exterior por recinto (Voz) y del sistema (Vot) según la NCh 3308:2024 6.2.1–6.2.3."""
     t = _leer_3308()
+    tasas, ezs, escape = (_tabla(CSV_3308_TASAS, "categoria"), _tabla(CSV_3308_EZ, "configuracion"),
+                          _tabla(CSV_3308_ESCAPE, "categoria"))
     sistema = d.get("sistema", "zona_unica")
     if sistema not in ("zona_unica", "aire_exterior_100"):
         raise ValueError("sistema: 'zona_unica' o 'aire_exterior_100'. Los sistemas de recirculación de zonas "
@@ -286,20 +317,58 @@ def verificar_educacion(d: dict) -> dict:
     recintos = d.get("recintos") or []
     if sistema == "zona_unica" and len(recintos) != 1:
         raise ValueError("un sistema de zona única abastece un solo recinto o zona (6.2.2)")
-    out, pendientes = [], []
+    out, pendientes, avisos = [], [], []
     factor = {"un_lado": "profundidad_natural_un_lado", "dos_lados": "profundidad_natural_dos_lados",
               "esquina": "profundidad_natural_esquina"}
     for r in recintos:
-        x = {"nombre": r.get("nombre", ""), "superficie_m2": float(r["superficie_m2"]), "personas": float(r["personas"])}
-        faltan = [k for k in ("rp_ls_persona", "ra_ls_m2", "ez") if r.get(k) is None]
-        if faltan:
-            x["voz_ls"] = None
-            pendientes.append("{}: falta {} (Tablas 2 y 5 de la NCh 3308:2024, en el visor)".format(
-                x["nombre"] or "recinto", ", ".join(faltan)))
+        x = {"nombre": r.get("nombre", ""), "superficie_m2": float(r["superficie_m2"])}
+        nombre = x["nombre"] or "recinto"
+        fila = None
+        if r.get("categoria") is not None:
+            fila = tasas.get(r["categoria"])
+            if fila is None:
+                raise ValueError("categoria desconocida: {} (ver {})".format(r["categoria"], CSV_3308_TASAS))
+            x.update({"categoria": fila["categoria"], "clase_aire": fila["clase_aire"] or None})
+        rp = _num(r.get("rp_ls_persona")) if r.get("rp_ls_persona") is not None else (
+            _num(fila["rp_ls_persona"]) if fila else None)
+        ra = _num(r.get("ra_ls_m2")) if r.get("ra_ls_m2") is not None else (_num(fila["ra_ls_m2"]) if fila else None)
+        if r.get("personas") is not None:
+            x["personas"] = float(r["personas"])
+        elif fila and _num(fila["densidad_100m2"]) is not None:
+            x["personas"] = round(_num(fila["densidad_100m2"]) * x["superficie_m2"] / 100.0, 2)
+            avisos.append("{}: personas estimadas con la densidad de la Tabla 2 (6.2.1.1.7, excepción 2); "
+                          "si se conoce la ocupación de diseño, declárela.".format(nombre))
+        elif rp == 0:
+            x["personas"] = 0.0
         else:
-            vbz = float(r["rp_ls_persona"]) * x["personas"] + float(r["ra_ls_m2"]) * x["superficie_m2"]
-            x.update({"vbz_ls": round(vbz, 2), "ez": float(r["ez"]), "voz_ls": round(vbz / float(r["ez"]), 2),
-                      "fuente": "NCh 3308:2024 6.2.1.1 (ec. 1) y 6.2.1.3 (ec. 2)"})
+            x["personas"] = None
+        if r.get("ez") is not None:
+            ez = float(r["ez"])
+        elif r.get("distribucion") is not None:
+            if r["distribucion"] not in ezs:
+                raise ValueError("distribucion desconocida: {} (ver {})".format(r["distribucion"], CSV_3308_EZ))
+            ez = float(ezs[r["distribucion"]]["ez"])
+        else:
+            ez = None
+        faltan = [k for k, val in (("categoria o rp_ls_persona", rp), ("categoria o ra_ls_m2", ra),
+                                   ("personas", x["personas"])) if val is None]
+        if not faltan:
+            vbz = rp * x["personas"] + ra * x["superficie_m2"]
+            x.update({"rp_ls_persona": rp, "ra_ls_m2": ra, "vbz_ls": round(vbz, 2),
+                      "fuente": "NCh 3308:2024 6.2.1.1 (ec. 1, Tabla 2)"})
+            if ez is not None:
+                x.update({"ez": ez, "voz_ls": round(vbz / ez, 2),
+                          "fuente": "NCh 3308:2024 6.2.1.1 y 6.2.1.3 (ec. 1 y 2, Tablas 2 y 5)"})
+            elif r.get("ventilacion_natural"):
+                x["voz_ls"] = round(vbz, 2)  # 6.4.1.6: caudal de 6.2.1.1 para dimensionar las aberturas
+            else:
+                x["voz_ls"] = None
+                pendientes.append("{}: falta distribucion o ez (Tabla 5, data/{})".format(nombre, CSV_3308_EZ))
+        else:
+            x["voz_ls"] = None
+            pendientes.append("{}: falta {}".format(nombre, ", ".join(faltan)))
+        if r.get("extraccion"):
+            x["extraccion"] = _extraccion_edu(x, r["extraccion"], escape)
         vn = r.get("ventilacion_natural")
         if vn:
             k = factor.get(vn.get("aberturas"))
@@ -313,13 +382,15 @@ def verificar_educacion(d: dict) -> dict:
     vot = None if any(v is None for v in voz) else round(sum(voz), 2)
     return {"norma": "NCh 3308:2024", "sistema": sistema, "recintos": out, "vot_ls": vot,
             "fuente_vot": "NCh 3308:2024 6.2.2 (ec. 3)" if sistema == "zona_unica" else "NCh 3308:2024 6.2.3 (ec. 4)",
-            "pendientes": pendientes,
+            "pendientes": pendientes, "avisos": avisos,
             "advertencias": [
                 "Ventilación natural (6.4.1): la zona debe tener además un sistema mecánico según 6.2, salvo que las "
                 "aberturas queden abiertas durante la ocupación (o permanentemente) o que la zona no tenga equipos de "
                 "calefacción ni refrigeración. El área de las aberturas se dimensiona por flotabilidad (6.4.1.6).",
-                "La tasa vale solo si se cumplen los demás requisitos de la norma (nota de la Tabla 2). Educación se "
-                "acredita con el informe de cumplimiento de la tasa (num. 2.D); salud y hoteles están eximidos."]}
+                "Las densidades de ocupación de la Tabla 2 son referenciales; un uso no listado toma la categoría más "
+                "parecida (6.2.1.1.1). Las tasas valen solo si se cumplen los demás requisitos de la norma.",
+                "Educación se acredita con el informe de cumplimiento de la tasa (num. 2.D); salud y hoteles están "
+                "eximidos."]}
 
 
 def main(argv=None) -> int:

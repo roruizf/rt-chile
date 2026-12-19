@@ -233,9 +233,14 @@ def calcular(elemento: dict, comuna: str | None = None, zona: str | None = None,
     if mobiliario or elemento.get("mobiliario"):
         rsi_sup = _rs_mobiliario()
         avisos.append("Condensación superficial con Rsi {} por mobiliario (Res. Ex. 1802 Anexo 2, opcional).".format(rsi_sup))
+    # cámaras de aire sin R: Tabla 8 de la NCh 853:2021, igual que u_check.py
+    spec = importlib.util.spec_from_file_location("_rt_cond_u", AQUI / "u_check.py")
+    um = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(um)
+    secciones = um.resolver_camaras(elemento["secciones"], tipo)
     # excepción 2: revestimiento exterior con cámara de aire
     secs = []
-    for s in elemento["secciones"]:
+    for s in secciones:
         capas = list(s["capas"])
         vent = [i for i, c in enumerate(capas) if c.get("exterior_ventilado")]
         if vent:

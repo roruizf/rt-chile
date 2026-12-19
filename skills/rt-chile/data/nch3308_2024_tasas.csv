@@ -1,0 +1,38 @@
+categoria,grupo,descripcion,rp_ls_persona,ra_ls_m2,densidad_100m2,clase_aire,os,fuente,clausula
+aula_arte,educacion,Aula de arte,5,0.9,20,2,,nch3308,6.2.1.1 Tabla 2
+aula_5_8,educacion,Aulas (5 a 8 años),5,0.6,25,1,,nch3308,6.2.1.1 Tabla 2
+aula_9_mas,educacion,Aulas (mayores de 9 años),5,0.6,35,1,,nch3308,6.2.1.1 Tabla 2
+laboratorio_computacion,educacion,Laboratorio de computación,5,0.6,25,1,,nch3308,6.2.1.1 Tabla 2
+guarderia_enfermos,educacion,Guardería para enfermos,5,0.9,25,3,,nch3308,6.2.1.1 Tabla 2
+guarderia_hasta_4,educacion,Guardería (hasta 4 años),5,0.9,25,2,,nch3308,6.2.1.1 Tabla 2
+aula_lectura,educacion,Aula de lectura,3.8,0.3,65,1,si,nch3308,6.2.1.1 Tabla 2
+sala_conferencias_asientos_fijos,educacion,Sala de conferencias (asientos fijos),3.8,0.3,150,1,si,nch3308,6.2.1.1 Tabla 2
+bibliotecas_educacion,educacion,Bibliotecas (instalaciones educativas),2.5,0.6,10,,,nch3308,6.2.1.1 Tabla 2
+centro_medios,educacion,Centro de medios,5,0.6,25,1,,nch3308,6.2.1.1 Tabla 2
+montaje_multiusos,educacion,Montaje multiusos,3.8,0.3,100,1,si,nch3308,6.2.1.1 Tabla 2
+musica_teatro_danza,educacion,Música/teatro/danza,5,0.3,35,1,si,nch3308,6.2.1.1 Tabla 2
+laboratorio_ciencias,educacion,Laboratorios de ciencia,5,0.9,25,2,,nch3308,6.2.1.1 Tabla 2
+laboratorio_universitario,educacion,Laboratorios universitarios,5,0.9,25,2,,nch3308,6.2.1.1 Tabla 2
+taller_madera_metal,educacion,Taller de madera/metal,5,0.9,20,2,,nch3308,6.2.1.1 Tabla 2
+cafeteria,comidas,Cafetería/comida rápida,3.8,0.9,100,2,,nch3308,6.2.1.1 Tabla 2
+cocina_cocinar,comidas,Cocina (cocinar),3.8,0.6,20,2,,nch3308,6.2.1.1 Tabla 2
+comedor,comidas,Comedores de restaurante,3.8,0.9,70,2,,nch3308,6.2.1.1 Tabla 2
+sala_descanso,general,Salas de descanso,2.5,0.3,25,1,si,nch3308,6.2.1.1 Tabla 2
+estacion_cafe,general,Estaciones de café,2.5,0.3,20,1,si,nch3308,6.2.1.1 Tabla 2
+sala_reuniones,general,Reunión de conferencia,2.5,0.3,50,1,si,nch3308,6.2.1.1 Tabla 2
+corredores,general,Corredores (solo término por superficie),0,0.3,,1,si,nch3308,6.2.1.1 Tabla 2
+almacen_liquidos,general,Almacenes utilizables para líquidos o geles,2.5,0.6,2,2,,nch3308,6.2.1.1 Tabla 2
+oficina_sala_descanso,oficinas,Salas de descanso (oficinas),2.5,0.6,50,1,,nch3308,6.2.1.1 Tabla 2
+oficina_vestibulo,oficinas,Vestíbulos de la entrada principal,2.5,0.3,10,1,si,nch3308,6.2.1.1 Tabla 2
+almacen_secos,oficinas,Almacenes utilizables para materiales secos,2.5,0.3,2,1,,nch3308,6.2.1.1 Tabla 2
+oficina,oficinas,Espacio de oficina,2.5,0.3,5,1,si,nch3308,6.2.1.1 Tabla 2
+recepcion,oficinas,Áreas de recepción,2.5,0.3,30,1,si,nch3308,6.2.1.1 Tabla 2
+auditorio,reunion,Zona de asientos del auditorio,2.5,0.3,150,1,si,nch3308,6.2.1.1 Tabla 2
+biblioteca,reunion,Bibliotecas (espacios públicos de reunión),2.5,0.6,10,1,,nch3308,6.2.1.1 Tabla 2
+vestibulo,reunion,Vestíbulos,2.5,0.3,150,1,si,nch3308,6.2.1.1 Tabla 2
+gimnasio,deportes,Gimnasio o polideportivo (área de juegos),10,0.9,7,2,,nch3308,6.2.1.1 Tabla 2
+sala_aerobicos,deportes,Club de salud/sala de aeróbicos,10,0.3,40,2,,nch3308,6.2.1.1 Tabla 2
+sala_pesas,deportes,Club de salud/salas de pesas,10,0.3,10,2,,nch3308,6.2.1.1 Tabla 2
+espectadores,deportes,Áreas de espectadores,3.8,0.3,150,1,si,nch3308,6.2.1.1 Tabla 2
+escenario,deportes,Escenarios y estudios,5,0.3,70,1,si,nch3308,6.2.1.1 Tabla 2
+piscina,deportes,Natación (piscina y deck; solo término por superficie),0,2.4,,2,,nch3308,6.2.1.1 Tabla 2

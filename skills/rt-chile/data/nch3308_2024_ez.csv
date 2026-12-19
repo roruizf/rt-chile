@@ -1,0 +1,17 @@
+configuracion,tipo,descripcion,ez,fuente,clausula
+techo_aire_frio,mezclado,Suministro de aire frío por el techo,1.0,nch3308,6.2.1.2 Tabla 5
+techo_caliente_retorno_suelo,mezclado,Suministro de aire caliente por el techo y retorno por el suelo,1.0,nch3308,6.2.1.2 Tabla 5
+techo_caliente_8c_o_mas_retorno_techo,mezclado,Aire caliente por el techo 8 °C o más sobre el espacio y retorno por el techo,0.8,nch3308,6.2.1.2 Tabla 5
+techo_caliente_menos_8c_lento_retorno_techo,mezclado,Aire caliente por el techo menos de 8 °C sobre el espacio con chorro bajo 0.8 m/s a 1.4 m del piso y retorno por el techo,0.8,nch3308,6.2.1.2 Tabla 5
+techo_caliente_menos_8c_rapido_retorno_techo,mezclado,Aire caliente por el techo menos de 8 °C sobre el espacio con chorro de 0.8 m/s o más a 1.4 m del piso y retorno por el techo,1.0,nch3308,6.2.1.2 Tabla 5
+suelo_caliente_retorno_suelo,mezclado,Suministro de aire caliente por el suelo y retorno por el suelo,1.0,nch3308,6.2.1.2 Tabla 5
+suelo_caliente_retorno_techo,mezclado,Suministro de aire caliente por el suelo y retorno por el techo,0.7,nch3308,6.2.1.2 Tabla 5
+reposicion_lejos_del_escape,mezclado,Salida de aire de reposición a más de la mitad del largo del espacio desde el escape o el retorno,0.8,nch3308,6.2.1.2 Tabla 5
+reposicion_cerca_del_escape,mezclado,Salida de aire de reposición a menos de la mitad del largo del espacio desde el escape o el retorno,0.5,nch3308,6.2.1.2 Tabla 5
+estratificado_tiro_alto,estratificado,Aire frío por el piso con tiro vertical de 0.25 m/s o más a 1.4 m y retorno por el techo a 5.5 m o menos,1.05,nch3308,6.2.1.2 Tabla 5
+estratificado_tiro_bajo,estratificado,Aire frío por el piso con tiro vertical bajo 0.25 m/s a 1.4 m y retorno por el techo a 5.5 m o menos,1.2,nch3308,6.2.1.2 Tabla 5
+estratificado_tiro_bajo_retorno_alto,estratificado,Aire frío por el piso con tiro vertical bajo 0.25 m/s a 1.4 m y retorno por el techo sobre 5.5 m,1.5,nch3308,6.2.1.2 Tabla 5
+personalizado_techo_frio,personalizado,Aire personalizado a 1.4 m con suministro de aire frío desde el techo y retorno por el techo,1.4,nch3308,6.2.1.2 Tabla 5
+personalizado_techo_caliente,personalizado,Aire personalizado a 1.4 m con suministro de aire caliente desde el techo y retorno por el techo,1.4,nch3308,6.2.1.2 Tabla 5
+personalizado_estratificado_sin_aspiracion,personalizado,Aire personalizado a 1.4 m con distribución estratificada por piso sin aspiración y retorno por el techo,1.2,nch3308,6.2.1.2 Tabla 5
+personalizado_estratificado_con_aspiracion,personalizado,Aire personalizado a 1.4 m con distribución estratificada por piso con aspiración y retorno por el techo,1.5,nch3308,6.2.1.2 Tabla 5

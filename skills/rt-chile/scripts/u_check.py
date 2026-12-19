@@ -24,6 +24,17 @@ Condiciones de la NCh 853:2021 (fuente `nch853`, leída el 2026-12-18) que el c�
   "calculo_valido": false y hay que acreditar por el método detallado, ensayo, LOSCAT o R100.
 - 5.7.2.1 y Anexo F.3: las fijaciones metálicas que atraviesan el aislante exigen una corrección que este cálculo no
   hace: declare "fijaciones_metalicas": true y se avisa.
+- 5.9.2 (Tabla 8, `data/nch853_2021_resistencias.csv`): una capa {"camara_aire": true, "e_m": 0.025} sin "R" toma
+  la resistencia de cámara no ventilada entre superficies de alta emisividad, interpolada según el espesor y el
+  sentido del flujo (muro y puerta: horizontal; techumbre: ascendente; piso ventilado: descendente; o "flujo").
+  Con una cara de baja emisividad (foil) declare "R" (Anexo D de la norma).
+- 5.9.3: con "aberturas_camara_mm2" (por metro de largo en cámaras verticales, por m² en horizontales) y las capas
+  exteriores marcadas "exterior_ventilado": hasta 500 la cámara es no ventilada, desde 1 500 muy ventilada, y entre
+  ambos el Rt se interpola entre los dos cálculos.
+- 5.10.2 (Tabla 9): techumbre con cielo aislante plano y cubierta inclinada sobre entretecho ventilado naturalmente:
+  "entretecho_ventilado": "tejas_sin_fieltro" | "lamina_o_tejas_con_fieltro" | "lamina_con_baja_emisividad" |
+  "placas_y_fieltro". Las capas son las del cielo; el entretecho y la cubierta se suman como una capa homogénea y se
+  mantiene la Rse.
 - 5.9.4: un revestimiento exterior sobre cámara muy ventilada no se cuenta. Marque esas capas (las más exteriores, al
   final de la lista) con "exterior_ventilado": true: se descartan y la resistencia superficial exterior pasa a ser la
   del aire en reposo (igual a Rsi).
@@ -76,6 +87,59 @@ def exigencia_r100(elemento: str, zona: str, uso: str) -> tuple[float | None, st
                 v = r[f"{elemento}_r100"]
                 return (float(v) if v else None), fuente
     raise ValueError(f"zona inválida: {zona}")
+
+
+CSV_853 = "nch853_2021_resistencias.csv"
+FLUJO = {"muro": "horizontal", "puerta": "horizontal", "techumbre": "ascendente", "piso_ventilado": "descendente"}
+
+
+def _tabla_853() -> list:
+    with (DATA / CSV_853).open(encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+def r_camara(espesor_mm: float, flujo: str) -> float:
+    """R de una cámara de aire no ventilada de alta emisividad (NCh 853:2021 Tabla 8, interpolación lineal)."""
+    pts = sorted((float(r["espesor_mm"]), float(r["r_m2k_w"])) for r in _tabla_853()
+                 if r["tabla"] == "camara_no_ventilada" and r["flujo"] == flujo)
+    if not pts:
+        raise ValueError("flujo de cámara: ascendente, horizontal o descendente")
+    if espesor_mm < 0 or espesor_mm > pts[-1][0]:
+        raise ValueError("espesor de cámara fuera de la Tabla 8 de la NCh 853 (0 a {} mm): declare R".format(pts[-1][0]))
+    for (e0, r0), (e1, r1) in zip(pts, pts[1:]):
+        if e0 <= espesor_mm <= e1:
+            return r0 + (r1 - r0) * (espesor_mm - e0) / (e1 - e0)
+    return pts[-1][1]
+
+
+def resolver_camaras(secs: list, elemento: str) -> list:
+    """Devuelve las secciones con la R de cada capa "camara_aire" sin "R" calculada por la Tabla 8."""
+    out = []
+    for s in secs:
+        capas = []
+        for c in s["capas"]:
+            if c.get("camara_aire") and "R" not in c:
+                if c.get("baja_emisividad"):
+                    raise ValueError("cámara con superficie de baja emisividad: declare su R (NCh 853:2021 Anexo D)")
+                flujo = c.get("flujo") or FLUJO.get(elemento, "horizontal")
+                c = dict(c, R=round(r_camara(float(c["e_m"]) * 1000, flujo), 4),
+                         fuente_R="NCh 853:2021 Tabla 8 ({})".format(flujo))
+            capas.append(c)
+        out.append(dict(s, capas=capas))
+    return out
+
+
+def _r_espacio_techo(caso: str) -> float:
+    for r in _tabla_853():
+        if r["tabla"] == "espacio_techo" and r["caso"] == caso:
+            return float(r["r_m2k_w"])
+    raise ValueError("entretecho_ventilado: tejas_sin_fieltro, lamina_o_tejas_con_fieltro, lamina_con_baja_emisividad "
+                     "o placas_y_fieltro (NCh 853:2021 Tabla 9)")
+
+
+def _limites_ventilacion() -> tuple:
+    v = {r["caso"]: float(r["r_m2k_w"]) for r in _tabla_853() if r["tabla"] == "camara_ligeramente_ventilada"}
+    return v["limite_inferior"], v["limite_superior"]
 
 
 def r_capa(c: dict) -> float:
@@ -142,12 +206,8 @@ def puenteo_metalico(secs: list) -> list:
     return out
 
 
-def calcular(p: dict) -> dict:
-    elemento = p["elemento"]
-    rsi, rse = _rs()[ELEMENTO_RS[elemento]]
-    secs, ventilado = _sin_ventilado(p["secciones"])
-    if ventilado:
-        rse = rsi  # NCh 853:2021 5.9.4: resistencia superficial exterior de aire en reposo
+def _rt(secs: list, rsi: float, rse: float) -> tuple:
+    """(Rt, límite superior, límite inferior) por el método simplificado (capas homogéneas: los tres iguales)."""
     fr = [float(s["fraccion"]) for s in secs]
     if abs(sum(fr) - 1) > 1e-6:
         raise ValueError(f"las fracciones deben sumar 1 (suman {sum(fr)})")
@@ -156,23 +216,69 @@ def calcular(p: dict) -> dict:
         raise ValueError("todas las secciones deben tener la misma cantidad de capas, en el mismo orden")
     rt_sec = [rsi + rse + sum(r_capa(c) for c in s["capas"]) for s in secs]
     if len(secs) == 1:
-        rt, err, sup, inf = rt_sec[0], 0.0, rt_sec[0], rt_sec[0]
-    else:
-        sup = 1 / sum(f / r for f, r in zip(fr, rt_sec))  # caminos en paralelo
-        capas_eq = []
-        for i in range(n.pop()):  # capas en serie, cada una con conductancia ponderada
-            capas_eq.append(_paralelo(fr, [r_capa(s["capas"][i]) for s in secs]))
-        inf = rsi + rse + sum(capas_eq)
-        rt = (sup + inf) / 2
-        err = (sup - inf) / (2 * rt)
+        return rt_sec[0], rt_sec[0], rt_sec[0]
+    sup = 1 / sum(f / r for f, r in zip(fr, rt_sec))  # caminos en paralelo
+    capas_eq = []
+    for i in range(n.pop()):  # capas en serie, cada una con conductancia ponderada
+        capas_eq.append(_paralelo(fr, [r_capa(s["capas"][i]) for s in secs]))
+    inf = rsi + rse + sum(capas_eq)
+    return (sup + inf) / 2, sup, inf
+
+
+def calcular(p: dict) -> dict:
+    elemento = p["elemento"]
+    rsi, rse = _rs()[ELEMENTO_RS[elemento]]
+    todas = resolver_camaras(p["secciones"], elemento)
+    secs, ventilado = _sin_ventilado(todas)
+    avisos_853 = []
+    entretecho = p.get("entretecho_ventilado")
+    if entretecho:
+        if elemento != "techumbre":
+            raise ValueError("entretecho_ventilado solo aplica a techumbre")
+        if ventilado:
+            raise ValueError("entretecho_ventilado y exterior_ventilado no se combinan: las capas son las del cielo")
+        ru = _r_espacio_techo(entretecho)
+        secs = [dict(s, capas=s["capas"] + [{"nombre": "entretecho ventilado y cubierta (Tabla 9)", "R": ru}])
+                for s in secs]
+        avisos_853.append("Entretecho ventilado naturalmente sobre cielo aislante plano: se suma R = {} del espacio y "
+                          "la cubierta (NCh 853:2021 5.10.2, Tabla 9) y se mantiene la Rse. Si el entretecho tiene "
+                          "ventilación mecánica, rige ISO 13789.".format(ru))
+    aberturas = p.get("aberturas_camara_mm2")
+    rt_nve = None
+    if aberturas is not None:
+        if not ventilado:
+            raise ValueError("aberturas_camara_mm2 requiere marcar las capas exteriores a la cámara con exterior_ventilado")
+        a = float(aberturas)
+        lim_inf, lim_sup = _limites_ventilacion()
+        if a < lim_sup:
+            completas = [dict(s, capas=[dict(c, exterior_ventilado=False) for c in s["capas"]]) for s in todas]
+            rt_nve = _rt(completas, rsi, rse)
+        if a <= lim_inf:
+            secs, ventilado = [dict(s, capas=[dict(c, exterior_ventilado=False) for c in s["capas"]]) for s in todas], False
+            avisos_853.append("Cámara con aberturas <= {:g} mm²: no ventilada (NCh 853:2021 5.9.2); se cuentan todas "
+                              "las capas.".format(lim_inf))
+            rt_nve = None
+    if ventilado:
+        rse = rsi  # NCh 853:2021 5.9.4: resistencia superficial exterior de aire en reposo
+    rt, sup, inf = _rt(secs, rsi, rse)
+    if rt_nve is not None:  # 5.9.3: cámara ligeramente ventilada, interpolación entre los dos cálculos
+        w_nve, w_ve = (lim_sup - a) / 1000.0, (a - lim_inf) / 1000.0
+        rt, sup, inf = (w_nve * rt_nve[k] + w_ve * x for k, x in enumerate((rt, sup, inf)))
+        avisos_853.append("Cámara ligeramente ventilada ({:g} mm²): Rt interpolado entre la cámara no ventilada y la "
+                          "muy ventilada (NCh 853:2021 5.9.3).".format(a))
+    err = 0.0 if len(secs) == 1 else (sup - inf) / (2 * rt)
     u = 1 / rt
     out = {"elemento": elemento, "Rsi": rsi, "Rse": rse, "Rt": round(rt, 3), "U": round(u, 3),
            "limite_superior_Rt": round(sup, 3), "limite_inferior_Rt": round(inf, 3), "error_relativo": round(err, 3),
-           "calculo_valido": err <= 0.20 + 1e-9, "avisos": [],
+           "calculo_valido": err <= 0.20 + 1e-9, "avisos": avisos_853,
            "capas": [[_capa_salida(c) for c in s["capas"]] for s in secs]}
     if elemento == "puerta":
         out["avisos"] += [AVISO_PUERTA_RS, AVISO_PUERTA_VIAS]
-    if ventilado:
+    camaras = sorted({c["fuente_R"] for s in secs for c in s["capas"] if c.get("fuente_R")})
+    if camaras:
+        out["avisos"].append("R de cámaras de aire calculada con la " + ", ".join(camaras) + ": vale para cámaras no "
+                             "ventiladas entre superficies de alta emisividad (la mayoría de los materiales de obra).")
+    if ventilado and rt_nve is None:
         out["exterior_ventilado"] = True
         out["avisos"].append("Revestimiento sobre cámara muy ventilada: no se cuentan esas capas y Rse = Rsi (aire en "
                              "reposo), NCh 853:2021 5.9.4. Si la cámara no es muy ventilada (aberturas < 1 500 mm² por "

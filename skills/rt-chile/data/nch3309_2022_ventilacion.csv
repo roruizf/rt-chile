@@ -14,3 +14,5 @@ abertura_operable_servicio_min,0.15,m2,nch3309,6.6.2,Piso del valor anterior
 combustion_extraccion_max,0.75,l/s por m2 de espacio ocupable,nch3309,6.4.2,Máximo de extracción neta de los dos extractores mayores con aparatos de combustión atmosféricos o de combustible sólido dentro de la barrera de presión (75 l/s por 100 m2)
 entrada_aire_distancia_min,3,m,nch3309,6.8,Distancia mínima de una entrada de aire del diseño a una fuente de contaminación conocida
 entrada_aire_malla_max,13,mm,nch3309,6.8,Abertura máxima de la malla de una entrada de aire forzado
+extraccion_continua_cocina_cerrada_renovaciones,5,ren/h,nch3309,5.3.2 Tabla 6,Extracción local continua de una cocina cerrada: renovaciones por hora sobre su volumen (la cocina abierta no tiene valor continuo y debe ser por demanda según 5.1)
+extraccion_continua_bano,10,l/s,nch3309,5.3.2 Tabla 6,Extracción local continua de cada baño

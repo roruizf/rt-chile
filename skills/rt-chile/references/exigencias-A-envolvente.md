@@ -78,11 +78,16 @@ Notas que suelen generar errores:
      método simplificado; se acredita por método detallado, ensayo NCh 851, solución LOSCAT o R100.
    - Las fijaciones metálicas que atraviesan el aislante exigen una corrección (Anexo F.3).
    - Revestimiento sobre cámara **muy ventilada** (aberturas ≥ 1 500 mm² por metro): sus capas no se cuentan y la
-     resistencia superficial exterior es la del aire en reposo (5.9.4). Cámara no ventilada: R de la tabla de la
-     norma (5.9.2), entregada como dato de la capa.
+     resistencia superficial exterior es la del aire en reposo (5.9.4). Cámara no ventilada (aberturas ≤ 500): R
+     según espesor y sentido del flujo, para superficies de alta emisividad (5.9.2, Tabla 8). Entre 500 y 1 500, se
+     interpola entre ambos cálculos (5.9.3).
+   - Cielo aislante plano bajo cubierta inclinada con entretecho ventilado naturalmente: el entretecho y la cubierta
+     se suman como una capa con una R según el tipo de cubierta (5.10.2, Tabla 9), sin la Rse.
    - La NCh 853 advierte que este método no sirve para temperaturas superficiales: la condensación se calcula por
      secciones A y B (Res. Ex. 1802 num. 1; `exigencias-B-condensacion.md`).
-   `u_check.py` aplica todo esto: marque `"metal": true`, `"exterior_ventilado": true` o `"fijaciones_metalicas": true`.
+   `u_check.py` aplica todo esto: marque `"metal": true`, `"exterior_ventilado": true` o `"fijaciones_metalicas": true`;
+   una capa `{"camara_aire": true, "e_m": …}` sin `R` toma la Tabla 8; `"aberturas_camara_mm2"` aplica 5.9.3 y
+   `"entretecho_ventilado"` la Tabla 9 (valores en `data/nch853_2021_resistencias.csv`).
 4. **Solución LOSCAT** vigente (`loscat-e14`). Ojo con la vigencia: la mayoría vence en diciembre de 2026
    (`docs/cambios-fuentes.md`).
 
