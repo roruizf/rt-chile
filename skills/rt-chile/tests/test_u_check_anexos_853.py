@@ -99,3 +99,49 @@ def test_cumple_usa_u_corregido():
     p = dict(BASE, huecos_nivel=2)
     r = u.calcular(p)
     assert r["cumple"] == (r["U_corregido"] <= r["U_max"] + 1e-9)
+
+
+def test_anexo_d4_camara_pequena():
+    ancha = u.r_camara_anexo_d(0.05, "horizontal", 0.9, 0.9)
+    angosta = u.r_camara_anexo_d(0.05, "horizontal", 0.9, 0.9, ancho_m=0.1)
+    assert angosta > ancha                                          # menos radiación en un hueco angosto
+    assert u.r_camara_anexo_d(0.05, "horizontal", 0.9, 0.9, ancho_m=10) == pytest.approx(ancha)  # b >= 10 d: D.2
+
+
+def _integral_triangulo(r0, ra, rb, rc, n=400):
+    s = m = 0
+    for i in range(n):
+        for j in range(n - i):
+            a, b = (i + 1 / 3) / n, (j + 1 / 3) / n
+            s += 1 / (r0 + a * ra + b * rb + (1 - a - b) * rc)
+            m += 1
+    return s / m
+
+
+@pytest.mark.parametrize("forma,vertices", [("triangular_max_vertice", (3.0, 0, 0)),
+                                            ("triangular_min_vertice", (0, 3.0, 3.0)),
+                                            ("triangular_distintos", (0, 1.2, 3.0))])
+def test_anexo_e_formulas_coinciden_con_integral(forma, vertices):
+    r1 = 1.2 if forma == "triangular_distintos" else None
+    assert u.u_espesor_variable_parte(forma, 2.0, 3.0, r1) == pytest.approx(
+        _integral_triangulo(2.0, *vertices), rel=2e-3)
+
+
+def test_anexo_e_en_calcular():
+    from math import log
+    p = {"elemento": "techumbre", "secciones": [{"fraccion": 1, "capas": [{"nombre": "losa", "e_m": 0.15, "lambda": 1.63},
+                                                                          {"nombre": "XPS", "e_m": 0.08, "lambda": 0.034}]}],
+         "espesor_variable": {"lambda": 0.06, "partes": [{"forma": "rectangular", "area_m2": 30, "d2_m": 0.1},
+                                                         {"forma": "triangular_max_vertice", "area_m2": 10, "d2_m": 0.1}]}}
+    r = u.calcular(p)
+    r0, r2 = 0.10 + 0.04 + 0.15 / 1.63 + 0.08 / 0.034, 0.1 / 0.06
+    u_esp = (30 * log(1 + r2 / r0) / r2 + 10 * 2 / r2 * ((1 + r0 / r2) * log(1 + r2 / r0) - 1)) / 40
+    assert r["U"] == pytest.approx(u_esp, abs=1e-3) and r["espesor_variable"]["R0"] == pytest.approx(r0, abs=1e-3)
+    p["espesor_variable"]["partes"][0]["pendiente_pct"] = 8
+    assert u.calcular(p)["calculo_valido"] is False
+
+
+def test_techo_invertido_lluvia_por_defecto():
+    r = u.calcular(dict(BASE, techo_invertido={}))
+    f2 = ((0.08 / 0.034) / _rt()) ** 2
+    assert r["delta_U"] == pytest.approx(3 * 0.04 * f2, abs=1e-4) and any("Tabla B.7" in a for a in r["avisos"])

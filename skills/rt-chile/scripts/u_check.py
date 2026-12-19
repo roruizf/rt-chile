@@ -50,7 +50,12 @@ Condiciones de la NCh 853:2021 (fuente `nch853`, leída el 2026-12-18) que el c�
   se calcula como 4·σ·T³ a 10 °C (física; reproduce la Tabla 8 con emisividad 0,9).
 - Anexo F (Uc = U + ΔU), sobre la sección de mayor fracción y las capas "aislante": "huecos_nivel": 0 | 1 | 2 (F.2),
   "fijaciones_metalicas": {"lambda", "area_mm2", "por_m2", "d1_m", "d0_m"} (F.3; true solo avisa) y
-  "techo_invertido": {"p_mm_dia", "fx"} (F.4, XPS sobre la membrana). "cumple" usa Uc.
+  "techo_invertido": {"p_mm_dia", "fx"} (F.4, XPS sobre la membrana; sin p se usa 3 mm/día del Anexo B). "cumple"
+  usa Uc.
+- Anexo D.4: cámara pequeña o dividida con "ancho_m" menor que 10 veces su espesor.
+- Anexo E: "espesor_variable": {"lambda": λ de la capa variable, "partes": [{"forma": "rectangular" |
+  "triangular_max_vertice" | "triangular_min_vertice" | "triangular_distintos", "area_m2", "d2_m", "d1_m",
+  "pendiente_pct"}]}; las secciones describen la parte constante (sin la capa variable). Pendientes de hasta 5 %.
 - 5.9.4: un revestimiento exterior sobre cámara muy ventilada no se cuenta. Marque esas capas (las más exteriores, al
   final de la lista) con "exterior_ventilado": true: se descartan y la resistencia superficial exterior pasa a ser la
   del aire en reposo (igual a Rsi).
@@ -181,8 +186,9 @@ def lambda_material(nombre: str, densidad=None) -> tuple:
         nombre, densidad, ", ".join(r["densidad_kg_m3"] for r in con_d)))
 
 
-def r_camara_anexo_d(espesor_m: float, flujo: str, e1: float, e2: float, delta_t=None, t_media_c: float = None) -> float:
-    """R de una cámara no ventilada por el Anexo D de la NCh 853:2021 (D.1–D.4)."""
+def r_camara_anexo_d(espesor_m: float, flujo: str, e1: float, e2: float, delta_t=None, t_media_c: float = None,
+                     ancho_m=None) -> float:
+    """R de una cámara no ventilada por el Anexo D de la NCh 853:2021 (D.2; D.4 si el ancho es menor que 10 veces d)."""
     k = _anexos()
     d = float(espesor_m)
     if d <= 0:
@@ -199,6 +205,9 @@ def r_camara_anexo_d(espesor_m: float, flujo: str, e1: float, e2: float, delta_t
     ha = max(ha, k["ha_conduccion_coef"] / d)
     tm = k["tabla8_temperatura_c"] if t_media_c is None else float(t_media_c)
     hr0 = 4 * SIGMA * (273.15 + tm) ** 3
+    if ancho_m is not None and float(ancho_m) < k["camara_pequena_relacion_ancho"] * d:
+        q = d / float(ancho_m)  # D.4: cámara pequeña o dividida
+        return 1 / (ha + hr0 / (1 / float(e1) + 1 / float(e2) - 2 + 2 / (1 + (1 + q * q) ** 0.5 - q)))
     e = 1 / (1 / float(e1) + 1 / float(e2) - 1)
     return 1 / (ha + e * hr0)
 
@@ -214,9 +223,10 @@ def resolver_capas(secs: list, elemento: str) -> list:
                 c = dict(c, **{"lambda": lam, "fuente_lambda": cita})
             if c.get("camara_aire") and "R" not in c:
                 flujo = c.get("flujo") or FLUJO.get(elemento, "horizontal")
-                if c.get("emisividades"):
-                    e1, e2 = c["emisividades"]
-                    c = dict(c, R=round(r_camara_anexo_d(float(c["e_m"]), flujo, e1, e2, c.get("delta_t")), 4),
+                if c.get("emisividades") or c.get("ancho_m") is not None:
+                    e1, e2 = c.get("emisividades") or (0.9, 0.9)
+                    c = dict(c, R=round(r_camara_anexo_d(float(c["e_m"]), flujo, e1, e2, c.get("delta_t"),
+                                                         ancho_m=c.get("ancho_m")), 4),
                              fuente_R="NCh 853:2021 Anexo D ({}, emisividades {} y {})".format(flujo, e1, e2))
                 elif c.get("baja_emisividad"):
                     raise ValueError("cámara con superficie de baja emisividad: declare \"emisividades\": [e1, e2] "
@@ -230,6 +240,48 @@ def resolver_capas(secs: list, elemento: str) -> list:
 
 
 resolver_camaras = resolver_capas  # nombre anterior
+
+FORMAS_E = ("rectangular", "triangular_max_vertice", "triangular_min_vertice", "triangular_distintos")
+
+
+def u_espesor_variable_parte(forma: str, r0: float, r2: float, r1=None) -> float:
+    """U de una parte con capa de espesor variable (NCh 853:2021 E.2.1–E.2.4; verificado por integración numérica)."""
+    from math import log
+    if r2 <= 0:
+        return 1 / r0
+    if forma == "rectangular":
+        return log(1 + r2 / r0) / r2
+    if forma == "triangular_max_vertice":
+        return 2 / r2 * ((1 + r0 / r2) * log(1 + r2 / r0) - 1)
+    if forma == "triangular_min_vertice":
+        return 2 / r2 * (1 - r0 / r2 * log(1 + r2 / r0))
+    if forma == "triangular_distintos":
+        if r1 is None or not 0 < r1 < r2:
+            raise ValueError("triangular_distintos: 0 < d1 < d2")
+        num = r0 * r1 * log(1 + r2 / r0) - r0 * r2 * log(1 + r1 / r0) + r1 * r2 * log((r0 + r2) / (r0 + r1))
+        return 2 * num / (r1 * r2 * (r2 - r1))
+    raise ValueError("forma: " + ", ".join(FORMAS_E))
+
+
+def u_espesor_variable(ev: dict, r0: float) -> tuple:
+    """(U global, detalle, avisos) del Anexo E: U = Σ Ui·Ai / Σ Ai."""
+    lam = float(ev["lambda"])
+    partes = ev.get("partes") or []
+    if not partes:
+        raise ValueError("espesor_variable.partes vacío")
+    pmax = _anexos()["espesor_variable_pendiente_max"]
+    det, avisos, num, den = [], [], 0.0, 0.0
+    for x in partes:
+        a = float(x["area_m2"])
+        r2 = float(x["d2_m"]) / lam
+        r1 = float(x["d1_m"]) / lam if x.get("d1_m") is not None else None
+        ui = u_espesor_variable_parte(x["forma"], r0, r2, r1)
+        det.append({"forma": x["forma"], "area_m2": a, "U": round(ui, 4)})
+        num, den = num + ui * a, den + a
+        if x.get("pendiente_pct") is not None and float(x["pendiente_pct"]) > pmax:
+            avisos.append("Pendiente {} % > {:g} %: las fórmulas del Anexo E no valen; usar métodos numéricos "
+                          "(NCh 853:2021 E.2).".format(x["pendiente_pct"], pmax))
+    return num / den, det, avisos
 
 
 def _correcciones_f(p: dict, secs: list, rsi: float, rse: float, elemento: str) -> tuple:
@@ -270,7 +322,11 @@ def _correcciones_f(p: dict, secs: list, rsi: float, rse: float, elemento: str) 
         if elemento != "techumbre":
             raise ValueError("techo_invertido solo aplica a techumbre")
         ti = p["techo_invertido"]
-        det["techo_invertido"] = float(ti["p_mm_dia"]) * float(ti.get("fx", k["techo_invertido_fx"])) * f2
+        if ti.get("p_mm_dia") is None:
+            avisos.append("Techo invertido sin lluvia declarada: se usa {:g} mm/día (NCh 853:2021 Anexo B, Tabla B.7, "
+                          "opción informativa por defecto).".format(k["precipitacion_por_defecto"]))
+        p_dia = float(ti.get("p_mm_dia", k["precipitacion_por_defecto"]))
+        det["techo_invertido"] = p_dia * float(ti.get("fx", k["techo_invertido_fx"])) * f2
         avisos.append("Techo invertido: F.4 vale solo para aislante de poliestireno extruido (XPS) sobre la membrana y "
                       "edificios calefaccionados; p es la lluvia promedio del periodo de calefacción (mm/día).")
     return {k2: round(v, 4) for k2, v in det.items()}, avisos
@@ -442,10 +498,21 @@ def calcular(p: dict) -> dict:
                           "muy ventilada (NCh 853:2021 5.9.3).".format(a))
     err = 0.0 if len(secs) == 1 else (sup - inf) / (2 * rt)
     u = 1 / rt
+    ev = p.get("espesor_variable")
+    ev_out = None
+    if ev:
+        u, det_ev, av_ev = u_espesor_variable(ev, rt)
+        ev_out = {"R0": round(rt, 3), "partes": det_ev}
+        avisos_853 += ["Capa de espesor variable (NCh 853:2021 Anexo E): las secciones describen la parte constante "
+                       "(R0 = {:.3f}, con Rsi y Rse) y U es el promedio por área de las partes.".format(rt)] + av_ev
+        rt = 1 / u
     out = {"elemento": elemento, "Rsi": rsi, "Rse": rse, "Rt": round(rt, 3), "U": round(u, 3),
            "limite_superior_Rt": round(sup, 3), "limite_inferior_Rt": round(inf, 3), "error_relativo": round(err, 3),
-           "calculo_valido": err <= 0.20 + 1e-9, "avisos": avisos_853,
+           "calculo_valido": err <= 0.20 + 1e-9 and not any("Anexo E no valen" in a for a in avisos_853),
+           "avisos": avisos_853,
            "capas": [[_capa_salida(c) for c in s["capas"]] for s in secs]}
+    if ev_out:
+        out["espesor_variable"] = ev_out
     if elemento == "puerta":
         out["avisos"] += [AVISO_PUERTA_RS, AVISO_PUERTA_VIAS]
     camaras = sorted({c["fuente_R"] for s in secs for c in s["capas"] if c.get("fuente_R")})

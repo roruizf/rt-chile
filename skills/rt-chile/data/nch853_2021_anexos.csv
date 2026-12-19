@@ -18,3 +18,6 @@ huecos_nivel_2,0.04,W/m²K,nch853,F.2.2 Tabla F.1,Huecos que puentean el aislami
 fijacion_alfa,0.8,,nch853,F.3.2,Coeficiente α si la fijación atraviesa todo el aislante (empotrada: α × d1/d0)
 fijacion_lambda_min,1,W/mK,nch853,F.3.2,Bajo esta conductividad de la fijación no se corrige
 techo_invertido_fx,0.04,(W·día)/(m²K·mm),nch853,F.4.2,f·x para una capa única de aislante sobre la membrana con juntas a tope y protección abierta (grava)
+precipitacion_por_defecto,3,mm/día,nch853,F.4.2 y Anexo B Tabla B.7,Lluvia promedio del periodo de calefacción por defecto (opción informativa del Anexo B) para la corrección de techo invertido
+camara_pequena_relacion_ancho,10,,nch853,D.4,Cámara pequeña o dividida: ancho menor que este múltiplo del espesor; el coeficiente radiativo incluye la relación d/b
+espesor_variable_pendiente_max,5,%,nch853,E.2,Las fórmulas de espesor variable valen para pendientes de hasta este valor; sobre él se usan métodos numéricos

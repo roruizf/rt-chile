@@ -95,13 +95,19 @@ Notas que suelen generar errores:
    `data/nch853_2021_resistencias.csv`, que trae también la Tabla 7: coincide con el Anexo 2 de la Res. Ex. 1802).
    - **λ de materiales (Anexo G, Tabla G.1, 152 filas en `data/nch853_2021_conductividades.csv`):** una capa con
      `"material"` y `"densidad"` toma su λ; entre dos densidades se usa la λ mayor (criterio propio). La ficha técnica
-     o el ensayo del producto, si existen, mandan sobre la tabla.
+     o el ensayo del producto, si existen, mandan sobre la tabla. El Anexo B (informativo) propone como opción por
+     defecto la λ de la norma de producto y, si no hay, la de la NCh 3077.
    - **Cámaras con cara reflectante (Anexo D):** `"emisividades": [e1, e2]` calcula la R por convección y radiación;
-     con emisividad 0,9 reproduce la Tabla 8.
+     con emisividad 0,9 reproduce la Tabla 8. Una cámara angosta o dividida (ancho menor que 10 veces el espesor)
+     usa `"ancho_m"` y su radiación baja (D.4).
+   - **Capa de espesor variable (Anexo E)**, por ejemplo el relleno que da pendiente a una azotea: las secciones son
+     la parte constante y `"espesor_variable"` describe las partes rectangulares o triangulares; U es el promedio
+     por área. Vale hasta 5 % de pendiente.
    - **Correcciones (Anexo F), Uc = U + ΔU:** holguras o huecos en el aislante por nivel 0, 1 o 2 (`"huecos_nivel"`),
      fijaciones metálicas que atraviesan el aislante (`"fijaciones_metalicas"` con λ, sección, cantidad por m² y
      penetración; no se corrige si λ < 1 o si atraviesan una cavidad vacía; no aplica con chapas en ambos extremos) y
-     techo invertido con XPS (`"techo_invertido"` con la lluvia promedio del periodo de calefacción). La verificación
+     techo invertido con XPS (`"techo_invertido"` con la lluvia promedio del periodo de calefacción; por defecto 3 mm/día,
+     opción del Anexo B). La verificación
      del U máximo usa Uc.
 4. **Solución LOSCAT** vigente (`loscat-e14`). Ojo con la vigencia: la mayoría vence en diciembre de 2026
    (`docs/cambios-fuentes.md`).
