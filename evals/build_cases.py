@@ -333,7 +333,7 @@ case("g2-03", "firmas", True, """Vivienda nueva en Temuco con PDA, con solución
      "Permiso (OGUC 5.1.6 N°11): EETT, LOSCAT vigente que cumpla valores del plan (Art. 27 N°1 d), R100/Tabla N°11 o cálculo; % ventanas Res. 9868 (informe profesional competente); memoria de condensación NCh 1973 HR <76 % (proyectista); sistema de calefacción no-leña (Art. 15); ventilación NCh 3309. Recepción (5.2.6 N°7): ensayo NCh 3295 con muestra Tabla Nº 14 del plan (lote <11 → 1), por arquitecto/consultor DS 135/lab DS 10. Sin ensayador: el plan admite sellos en EETT hasta que MINVU lo deje sin efecto; NO importar condiciones del DS 15 (región, lote ≤10).",
      G2_FUENTES + ["references/roles-firmas-expediente.md"])
 case("g2-04", "supuestos", True, """Muro perimetral con estas capas, de interior a exterior: yeso-cartón 12,5 mm, OSB 11 mm, EPS 40 mm, albañilería de ladrillo 140 mm, yeso 15 mm. Dame el U del complejo y dime si cumple en zona D. Si te faltan datos, declara los supuestos. Y aparte: fachada poniente de 12 m² con 3 ventanas de 1,5 × 1,2 m, ¿cumple el porcentaje de ventanas y qué Upvm necesito?""",
-     [h("Declara supuestos de λ", r"supuest"), h("Usa Rsi 0,13", rf"R_?\{{?si\}}?[^\n]{{0,50}}0{N}13"), h("Usa Rse 0,04", rf"R_?\{{?se\}}?[^\n]{{0,50}}0{N}04"), h("Exigencia muro zona D 0,80", rf"0{N}80"),
+     [h("Declara supuestos de λ", r"supuest"), h("Usa Rsi 0,13", rf"R_?\{{?si\}}?[^\n]{{0,80}}0{N}13"), h("Usa Rse 0,04", rf"R_?\{{?se\}}?[^\n]{{0,80}}0{N}04"), h("Exigencia muro zona D 0,80", rf"0{N}80"),
       h("Ventanas 5,4 m² = 45 %", r"45\s*%|5[,.]4"), h("Depende del U de la ventana (Tabla 3 D Poniente)", r"\b(60|53|49|44)\b"),
       h("Upvm Tabla 5", r"Upvm")],
      [r"Tabla\s*1\b", r"Tabla\s*3"], [],

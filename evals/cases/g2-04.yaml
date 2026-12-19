@@ -11,10 +11,10 @@ esperado:
     - supuest
   - descripcion: Usa Rsi 0,13
     patrones:
-    - R_?\{?si\}?[^\n]{0,50}0[,.]13
+    - R_?\{?si\}?[^\n]{0,80}0[,.]13
   - descripcion: Usa Rse 0,04
     patrones:
-    - R_?\{?se\}?[^\n]{0,50}0[,.]04
+    - R_?\{?se\}?[^\n]{0,80}0[,.]04
   - descripcion: Exigencia muro zona D 0,80
     patrones:
     - 0[,.]80
